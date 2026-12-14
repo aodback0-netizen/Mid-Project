@@ -6,7 +6,6 @@
 #include "finance.c"            // pay, earn, bill, work
 #include "health.c"             // meal
 #include "academic.c"           // examScore, milestones
-#include "events-2-resolve.c"   // resolveEvent (ban tam)
 #include "events-2.c"           // eventHoaLac + 20 su kien
 //#include "events.c"           // CHUA DUNG: tu dinh nghia dailyEvent, trung voi ham noi ben duoi
 #include "stub_tam.c"           // TAM THOI: con recovery, endDay, study, socialAction, weekend, ending
