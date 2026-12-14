@@ -41,5 +41,7 @@ void weekend(int day, int aCount, int *health, int *energy,
 int eventTen(int day, int roll, int *money, int *health, int *energy,
     int *knowledge, int *social, int *progress, int *spent);
 */
+int eventHoaLac(int day, int roll, int *money, int *health, int *energy,
+    int *knowledge, int *social, int *progress, int *spent);
 
 #endif

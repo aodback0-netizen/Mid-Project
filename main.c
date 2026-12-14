@@ -2,11 +2,14 @@
 #include <stdlib.h>
 #include <time.h>
 #include "functCall.h"
-#include "Phong.c"
-//#include ""
-//#include ""
-//#include ""
-#include "stub_tam.c" // TAM THOI: xoa dong nay khi da du ham that
+#include "Phong.c"              // showStatus, attend, action
+#include "finance.c"            // pay, earn, bill, work
+#include "health.c"             // meal
+#include "academic.c"           // examScore, milestones
+#include "events-2-resolve.c"   // resolveEvent (ban tam)
+#include "events-2.c"           // eventHoaLac + 20 su kien
+//#include "events.c"           // CHUA DUNG: tu dinh nghia dailyEvent, trung voi ham noi ben duoi
+#include "stub_tam.c"           // TAM THOI: con recovery, endDay, study, socialAction, weekend, ending
 
 #define PLAYING 0
 #define BROKE 1
@@ -53,6 +56,18 @@ int clamp(int value){ //Kiểm tra giới hạn của giá trị
 int isSchoolDay(int day)
 {
     return (day - 1) % 7 < 5;
+}
+
+//Nối vòng lặp ngày với file sự kiện đang dùng (events-2.c)
+int dailyEvent(int day, int roll, int *money, int *health, int *energy,
+    int *knowledge, int *social, int *progress, int *spent)
+{
+    int choice = eventHoaLac(day, roll, money, health, energy, knowledge,
+        social, progress, spent);
+    if (choice != 1 && choice != 2) { //sự kiện lỗi: báo ngay để thấy khi test
+        printf("[LOI] Ngay %d: su kien tra ve %d.\n", day, choice);
+    }
+    return choice;
 }
 
 int main(void){
