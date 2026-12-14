@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include "functCall.h"
-#include "Phong.c"              // showStatus, attend, action
+#include "statusUpdate.c"              // showStatus, attend, action
 #include "finance.c"            // pay, earn, bill, work
 #include "health.c"             // meal
 #include "academic.c"           // examScore, milestones
