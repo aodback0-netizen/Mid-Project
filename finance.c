@@ -50,8 +50,8 @@ int work(int *money, int *energy, int *worked, int *earned)
         printf("Hom nay da lam them roi.\n");
         return 0;
     }
-    if (*energy < WORK_ENERGY) {
-        printf("Can it nhat %d nang luong de lam them (dang co %d).\n",
+    if (*energy <= WORK_ENERGY) {   /* lam xong ma E = 0 la thua */
+        printf("Can hon %d nang luong de lam them (dang co %d).\n",
             WORK_ENERGY, *energy);
         return 0;
     }
