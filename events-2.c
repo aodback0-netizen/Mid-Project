@@ -3,41 +3,6 @@
    Su kien thuong: 1 = tra tien hoi 1 chi so, 2 = mat 1 duoc 1,
    3 = mat nhieu duoc nhieu. */
 
-/* Hoi 1-3, tru tien, cong tru chi so.
-   Tra ve 1 neu chon 1, tra ve 2 neu chon 2 hoac 3 (main chi dem lua chon 1). */
-int resolve3(int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent,
-    const char *t1, const char *t2, const char *t3, const int d[3][6])
-{
-    const char *text[3];
-    const char *label = "MHEKSP";
-    int i, j, choice;
-
-    text[0] = t1;
-    text[1] = t2;
-    text[2] = t3;
-    for (i = 0; i < 3; i++) {
-        printf("%d. %s (", i + 1, text[i]);
-        for (j = 0; j < 6; j++) {
-            if (d[i][j] != 0) printf(" %c%+d", label[j], d[i][j]);
-        }
-        printf(" )\n");
-    }
-    printf("Chon 1, 2 hoac 3: ");
-    choice = readNumber(1, 3);
-    while (d[choice - 1][0] < 0 && !pay(money, spent, -d[choice - 1][0])) {
-        printf("Khong du tien. Chon lai: ");
-        choice = readNumber(1, 3);
-    }
-    i = choice - 1;
-    *health = clamp(*health + d[i][1]);
-    *energy = clamp(*energy + d[i][2]);
-    *knowledge = clamp(*knowledge + d[i][3]);
-    *social = clamp(*social + d[i][4]);
-    *progress = clamp(*progress + d[i][5]);
-    return choice == 1 ? 1 : 2;
-}
-
 /* ===== SU KIEN THUONG ===== */
 int eventMatDien(int day, int *money, int *health, int *energy, int *knowledge,
     int *social, int *progress, int *spent)
@@ -432,3 +397,4 @@ int eventHoaLac(int day, int roll, int *money, int *health, int *energy,
         }
     }
 }
+```[cite: 1, 4]
