@@ -2,374 +2,161 @@
 #include <stdlib.h>
 #include "functCall.h"
 #include "events.h"
-#include "events-ending-resolve.c"
 
-int dailyEvent(int day, int roll, int *money, int *health, int *energy,  int *knowledge, int *social, int *progress, int *spent) {
-	int eventType;
-	int eventID;
-	int choice;
+int resolve2(int *money, int *health, int *energy, int *knowledge,
+    int *social, int *progress, int *spent,
+    const char *t1, const char *t2, const int d[2][6])
+{
+    const char *text[2] = { t1, t2 };
+    return resolveOptions(2, money, health, energy, knowledge,
+        social, progress, spent, text, d);
+}
 
-	(void)roll;
+int eventBasic(int day, int roll, int *money, int *health, int *energy,
+    int *knowledge, int *social, int *progress, int *spent)
+{
+    int eventType = rand() % 100;
+    int eventID;
 
-	// Chon loai Event
-	eventType = rand() % 100;
+    (void)roll;
 
-	if (eventType < 20) {
-		eventID = rand() % 6 + 1;
+    if (eventType < 20) {
+        eventID = rand() % 6 + 1;
+        printf("\n========== EVENT BIG ==========\n");
 
-		printf("\n========== EVENT BIG ==========\n");
+        switch (eventID) {
+        case 1: {
+            const int d[2][6] = { {-150, 0, 0, 0, 0, 5}, {0, 0, 0, 0, 5, 2} };
+            printf("\n[Ngay %d] LAPTOP CUA BAN BAT NGO BI HONG!\n", day);
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Mang di sua", "Nho ban giup", d);
+        }
+        case 2: {
+            const int d[2][6] = { {0, 0, -12, 0, 0, 20}, {0, 0, 0, 0, 5, 12} };
+            printf("\n[Ngay %d] HAN NOP ASSIGNMENT DANG DEN GAN!\n", day);
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Thuc hien ngay", "Lam cung nhom", d);
+        }
+        case 3: {
+            const int d[2][6] = { {-100, 15, 0, 0, 0, 0}, {0, 5, 8, 0, 0, -5} };
+            printf("\n[Ngay %d] BAN CAM THAY KHONG KHOE!\n", day);
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Di kham", "Nghi ngoi", d);
+        }
+        case 4: {
+            const int d[2][6] = { {200, 0, -15, 0, 0, 0}, {0, 0, 3, 5, 0, 0} };
+            printf("\n[Ngay %d] Ban nhan duoc mot cong viec tot!\n", day);
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Nhan viec", "Tu choi", d);
+        }
+        case 5: {
+            const int d[2][6] = { {0, 0, -10, 10, 0, 0}, {0, 0, 0, 6, 5, 0} };
+            printf("\n[Ngay %d] Ban co co hoi nhan hoc bong!\n", day);
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Tap trung on tap", "Nho ban hoc cung", d);
+        }
+        default: {
+            const int d[2][6] = { {0, 0, -8, 0, 10, 0}, {0, 0, 0, 6, 0, 5} };
+            printf("\n[Ngay %d] Lop ban to chuc mot su kien lon!\n", day);
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Tham gia", "O lai hoc", d);
+        }
+        }
+    } else {
+        eventID = rand() % 15 + 1;
+        printf("\n========== NORMAL EVENT ==========\n");
 
-		switch (eventID) {
-
-			case 1:
-				printf("\n[Ngay %d] LAPTOP CUA BAN BAT NGO BI HONG!\n", day);
-				printf("1. Mang di sua - Money -150, Progress +5\n");
-				printf("2. Nho ban giup - Social +5, Progress +2\n");
-
-				choice = readNumber(1, 2);
-
-				if (choice == 1 && *money >= 150) {
-					*money -= 150;
-					*spent += 150;
-					*progress += 5;
-				} else {
-					if (choice == 1) {
-						printf("Khong du tien, chuyen sang phuong an 2.\n");
-						choice = 2;
-					}
-					*social += 5;
-					*progress += 2;
-				}
-				break;
-
-
-			case 2:
-				printf("\n[Ngay %d] HAN NOP ASSIGNMENT DANG DEN GAN!\n", day);
-				printf("1. Thuc hien ngay - Progress +20, Energy -12\n");
-				printf("2. Lam cung nhom - Progress +12, Social +5\n");
-
-				choice = readNumber(1, 2);
-
-				if (choice == 1) {
-					*progress += 20;
-					*energy -= 12;
-				} else {
-					*progress += 12;
-					*social += 5;
-				}
-				break;
-
-			case 3:
-				printf("\n[Ngay %d] BAN CAM THAY KHONG KHOE!\n", day);
-				printf("1. Di kham - Money -100, Health +15\n");
-				printf("2. Nghi ngoi - Energy +8, Health +5, Progress -5\n");
-
-				choice = readNumber(1, 2);
-
-				if (choice == 1 && *money >= 100) {
-					*money -= 100;
-					*spent += 100;
-					*health += 15;
-				} else {
-					if (choice == 1) {
-						printf("Khong du tien, chuyen sang phuong an 2.\n");
-						choice = 2;
-					}
-					*energy += 8;
-					*progress -= 5;
-					*health += 5;
-				}
-				break;
-
-			case 4:
-				printf("\n[Ngay %d] Ban nhan duoc mot cong viec tot!\n", day);
-				printf("1. Nhan viec - Money +200, Energy -15\n");
-				printf("2. Tu choi - Knowledge +5, Energy +3\n");
-
-				choice = readNumber(1, 2);
-
-				if (choice == 1) {
-					*money += 200;
-					*energy -= 15;
-				} else {
-					*knowledge += 5;
-					*energy += 3;
-				}
-				break;
-
-			case 5:
-				printf("\n[Ngay %d] Ban co co hoi nhan hoc bong!\n", day);
-				printf("1. Tap trung on tap - Knowledge +10, Energy -10\n");
-				printf("2. Nho ban hoc cung - Knowledge +6, Social +5\n");
-
-				choice = readNumber(1, 2);
-
-				if (choice == 1) {
-					*knowledge += 10;
-					*energy -= 10;
-				} else {
-					*knowledge += 6;
-					*social += 5;
-				}
-				break;
-
-			case 6:
-				printf("\n[Ngay %d] Lop ban to chuc mot su kien lon!\n", day);
-				printf("1. Tham gia - Social +10, Energy -8\n");
-				printf("2. O lai hoc - Knowledge +6, Progress +5\n");
-
-				choice = readNumber(1, 2);
-
-				if (choice == 1) {
-					*social += 10;
-					*energy -= 8;
-				} else {
-					*knowledge += 6;
-					*progress += 5;
-				}
-				break;
-		}
-	} else {
-		eventID = rand() % 15 + 1;
-
-		printf("\n========== NORMAL EVENT ==========\n");
-
-		switch (eventID) {
-			case 1:
-				printf("Ban tim duoc mot bua an gia re.\n");
-				printf("1. Mua bua an (-100 M, +5 H)\n");
-				printf("2. Tu nau an (+5 E)\n");
-				choice = readNumber(1, 2);
-
-				if (choice == 1) {
-					if (*money >= 100) {
-						*money -= 100;
-						*spent += 100;
-						*health = clamp(*health + 5);
-					} else {
-						printf("Khong du tien. Chon phuong an 2.\n");
-						choice = 2;
-						*energy = clamp(*energy + 5);
-					}
-				} else {
-					*energy = clamp(*energy + 5);
-				}
-				break;
-
-			case 2:
-				printf("Ban co thoi gian den thu vien.\n");
-				printf("1. Doc sach (+8 K)\n");
-				printf("2. Nghi ngoi (+5 H)\n");
-				choice = readNumber(1, 2);
-
-				if (choice == 1)
-					*knowledge = clamp(*knowledge + 8);
-				else
-					*health = clamp(*health + 5);
-				break;
-
-			case 3:
-				printf("Ban cung phong can ban giup do.\n");
-				printf("1. Giup ban (+8 S, -5 E)\n");
-				printf("2. Tu choi (+5 E)\n");
-				choice = readNumber(1, 2);
-
-				if (choice == 1) {
-					*social = clamp(*social + 8);
-					*energy = clamp(*energy - 5);
-				} else
-					*energy = clamp(*energy + 5);
-				break;
-
-			case 4:
-				printf("Ban co co hoi lam them.\n");
-				printf("1. Lam them (+200 M, -8 E)\n");
-				printf("2. Tu choi (+5 H)\n");
-				choice = readNumber(1, 2);
-
-				if (choice == 1) {
-					*money += 200;
-					*energy = clamp(*energy - 8);
-				} else
-					*health = clamp(*health + 5);
-				break;
-
-			case 5:
-				printf("Ban lam that lac tai lieu hoc tap.\n");
-				printf("1. Tim lai (+5 K, -5 E)\n");
-				printf("2. Mua tai lieu moi (-100 M, +5 K)\n");
-				choice = readNumber(1, 2);
-
-				if (choice == 1) {
-					*knowledge = clamp(*knowledge + 5);
-					*energy = clamp(*energy - 5);
-				} else if (*money >= 100) {
-					*money -= 100;
-					*spent += 100;
-					*knowledge = clamp(*knowledge + 5);
-				} else {
-					printf("Khong du tien, chon phuong an 1.\n");
-					choice = 1;
-					*knowledge = clamp(*knowledge + 5);
-					*energy = clamp(*energy - 5);
-				}
-				break;
-
-			case 6:
-				printf("Ban be ru ban tham gia tro choi nho.\n");
-				printf("1. Tham gia (+8 S, -5 E)\n");
-				printf("2. Tu choi (+5 K)\n");
-				choice = readNumber(1, 2);
-
-				if (choice == 1) {
-					*social = clamp(*social + 8);
-					*energy = clamp(*energy - 5);
-				} else
-					*knowledge = clamp(*knowledge + 5);
-				break;
-
-			case 7:
-				printf("Xe cua ban gap truc trac.\n");
-				printf("1. Sua xe (-100 M, +5 E)\n");
-				printf("2. Di bo (-8 E, +3 H)\n");
-				choice = readNumber(1, 2);
-
-				if (choice == 1 && *money >= 100) {
-					*money -= 100;
-					*spent += 100;
-					*energy = clamp(*energy + 5);
-				} else {
-					if (choice == 1) {
-						printf("Khong du tien, chuyen sang di bo.\n");
-						choice = 2;
-					}
-					*energy = clamp(*energy - 8);
-					*health = clamp(*health + 3);
-				}
-				break;
-
-			case 8:
-				printf("Ban bat ngo co mot bai kiem tra nho.\n");
-				printf("1. On tap (+8 K, -5 E)\n");
-				printf("2. Bo qua (+3 S)\n");
-				choice = readNumber(1, 2);
-
-				if (choice == 1) {
-					*knowledge = clamp(*knowledge + 8);
-					*energy = clamp(*energy - 5);
-				} else
-					*social = clamp(*social + 3);
-				break;
-
-			case 9:
-				printf("Ban ngu quen va suyt tre hoc.\n");
-				printf("1. Chay den lop (-8 E, +3 K)\n");
-				printf("2. Nghi ngoi (+5 H)\n");
-				choice = readNumber(1, 2);
-
-				if (choice == 1) {
-					*energy = clamp(*energy - 8);
-					*knowledge = clamp(*knowledge + 3);
-				} else
-					*health = clamp(*health + 5);
-				break;
-
-			case 10:
-				printf("Ban tim duoc tai lieu hoc tap online.\n");
-				printf("1. Hoc tai lieu (+8 K, -5 E)\n");
-				printf("2. Luu lai de sau (+3 P)\n");
-				choice = readNumber(1, 2);
-
-				if (choice == 1) {
-					*knowledge = clamp(*knowledge + 8);
-					*energy = clamp(*energy - 5);
-				} else
-					*progress = clamp(*progress + 3);
-				break;
-
-			case 11:
-				printf("Ban quen duoc mot nguoi ban moi.\n");
-				printf("1. Tro chuyen (+8 S)\n");
-				printf("2. Tro ve hoc bai (+5 K)\n");
-				choice = readNumber(1, 2);
-
-				if (choice == 1)
-					*social = clamp(*social + 8);
-				else
-					*knowledge = clamp(*knowledge + 5);
-				break;
-
-			case 12:
-				printf("Ban be ru di ca phe.\n");
-				printf("1. Di cung (-100 M, +8 S)\n");
-				printf("2. Tu choi (+5 K)\n");
-				choice = readNumber(1, 2);
-
-				if (choice == 1 && *money >= 100) {
-					*money -= 100;
-					*spent += 100;
-					*social = clamp(*social + 8);
-				} else {
-					if (choice == 1) {
-						printf("Khong du tien, chuyen sang phuong an 2.\n");
-						choice = 2;
-					}
-					*knowledge = clamp(*knowledge + 5);
-				}
-				break;
-
-			case 13:
-				printf("Nhom hoc tap cua ban dang can nguoi ho tro.\n");
-				printf("1. Tham gia (+8 K, +5 S, -8 E)\n");
-				printf("2. Tu hoc (+5 K)\n");
-				choice = readNumber(1, 2);
-
-				if (choice == 1) {
-					*knowledge = clamp(*knowledge + 8);
-					*social = clamp(*social + 5);
-					*energy = clamp(*energy - 8);
-				} else
-					*knowledge = clamp(*knowledge + 5);
-				break;
-
-			case 14:
-				printf("Thoi tiet hom nay khong tot.\n");
-				printf("1. O trong phong (+5 H)\n");
-				printf("2. Van di hoc (+5 K, -8 E)\n");
-				choice = readNumber(1, 2);
-
-				if (choice == 1)
-					*health = clamp(*health + 5);
-				else {
-					*knowledge = clamp(*knowledge + 5);
-					*energy = clamp(*energy - 8);
-				}
-				break;
-
-			case 15:
-				printf("Phong cua ban qua bo bon.\n");
-				printf("1. Don dep (+5 H, -5 E)\n");
-				printf("2. Bo qua (+3 S)\n");
-				choice = readNumber(1, 2);
-
-				if (choice == 1) {
-					*health = clamp(*health + 5);
-					*energy = clamp(*energy - 5);
-				} else
-					*social = clamp(*social + 3);
-				break;
-
-			default:
-				printf("Khong tim thay su kien.\n");
-				return 0;
-		}
-	}
-	*health = clamp(*health);
-	*energy = clamp(*energy);
-	*knowledge = clamp(*knowledge);
-	*social = clamp(*social);
-	*progress = clamp(*progress);
-	(void)day;
-
-	return choice;
+        switch (eventID) {
+        case 1: {
+            const int d[2][6] = { {-100, 5, 0, 0, 0, 0}, {0, 0, 5, 0, 0, 0} };
+            printf("Ban tim duoc mot bua an gia re.\n");
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Mua bua an", "Tu nau an", d);
+        }
+        case 2: {
+            const int d[2][6] = { {0, 0, 0, 8, 0, 0}, {0, 5, 0, 0, 0, 0} };
+            printf("Ban co thoi gian den thu vien.\n");
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Doc sach", "Nghi ngoi", d);
+        }
+        case 3: {
+            const int d[2][6] = { {0, 0, -5, 0, 8, 0}, {0, 0, 5, 0, 0, 0} };
+            printf("Ban cung phong can ban giup do.\n");
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Giup ban", "Tu choi", d);
+        }
+        case 4: {
+            const int d[2][6] = { {200, 0, -8, 0, 0, 0}, {0, 5, 0, 0, 0, 0} };
+            printf("Ban co co hoi lam them.\n");
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Lam them", "Tu choi", d);
+        }
+        case 5: {
+            const int d[2][6] = { {0, 0, -5, 5, 0, 0}, {-100, 0, 0, 5, 0, 0} };
+            printf("Ban lam that lac tai lieu hoc tap.\n");
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Tim lai", "Mua tai lieu moi", d);
+        }
+        case 6: {
+            const int d[2][6] = { {0, 0, -5, 0, 8, 0}, {0, 0, 0, 5, 0, 0} };
+            printf("Ban be ru ban tham gia tro choi nho.\n");
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Tham gia", "Tu choi", d);
+        }
+        case 7: {
+            const int d[2][6] = { {-100, 0, 5, 0, 0, 0}, {0, 3, -8, 0, 0, 0} };
+            printf("Xe cua ban gap truc trac.\n");
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Sua xe", "Di bo", d);
+        }
+        case 8: {
+            const int d[2][6] = { {0, 0, -5, 8, 0, 0}, {0, 0, 0, 0, 3, 0} };
+            printf("Ban bat ngo co mot bai kiem tra nho.\n");
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "On tap", "Bo qua", d);
+        }
+        case 9: {
+            const int d[2][6] = { {0, 0, -8, 3, 0, 0}, {0, 5, 0, 0, 0, 0} };
+            printf("Ban ngu quen va suyt tre hoc.\n");
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Chay den lop", "Nghi ngoi", d);
+        }
+        case 10: {
+            const int d[2][6] = { {0, 0, -5, 8, 0, 0}, {0, 0, 0, 0, 0, 3} };
+            printf("Ban tim duoc tai lieu hoc tap online.\n");
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Hoc tai lieu", "Luu lai de sau", d);
+        }
+        case 11: {
+            const int d[2][6] = { {0, 0, 0, 0, 8, 0}, {0, 0, 0, 5, 0, 0} };
+            printf("Ban quen duoc mot nguoi ban moi.\n");
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Tro chuyen", "Tro ve hoc bai", d);
+        }
+        case 12: {
+            const int d[2][6] = { {-100, 0, 0, 0, 8, 0}, {0, 0, 0, 5, 0, 0} };
+            printf("Ban be ru di ca phe.\n");
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Di cung", "Tu choi", d);
+        }
+        case 13: {
+            const int d[2][6] = { {0, 0, -8, 8, 5, 0}, {0, 0, 0, 5, 0, 0} };
+            printf("Nhom hoc tap cua ban dang can nguoi ho tro.\n");
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Tham gia", "Tu hoc", d);
+        }
+        case 14: {
+            const int d[2][6] = { {0, 5, 0, 0, 0, 0}, {0, 0, -8, 5, 0, 0} };
+            printf("Thoi tiet hom nay khong tot.\n");
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "O trong phong", "Van di hoc", d);
+        }
+        default: {
+            const int d[2][6] = { {0, 5, -5, 0, 0, 0}, {0, 0, 0, 0, 3, 0} };
+            printf("Phong cua ban qua bo bon.\n");
+            return resolve2(money, health, energy, knowledge, social, progress, spent,
+                "Don dep", "Bo qua", d);
+        }
+        }
+    }
 }
