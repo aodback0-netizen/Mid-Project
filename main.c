@@ -7,12 +7,8 @@
 #include "health.c"             // meal
 #include "academic.c"           // examScore, milestones
 #include "events-2.c"           // eventHoaLac + 20 su kien
-//#include "events.c"           // CHUA DUNG: tu dinh nghia dailyEvent, trung voi ham noi ben duoi
-#include "stub_tam.c"           // TAM THOI: con recovery, endDay, study, socialAction, weekend, ending
-
-#define PLAYING 0
-#define BROKE 1
-#define EXHAUSTED 2
+//#include "events.c"           // KHONG DUNG: trung ham dailyEvent va thieu events.h
+#include "events-resolve.c"             // recovery, endDay, study, socialAction, ending
 
 int readNumber(int min, int max){ //Kiểm soát input của người dùng
     int c, value, valid, digits;
@@ -63,7 +59,7 @@ int dailyEvent(int day, int roll, int *money, int *health, int *energy,
 {
     int choice = eventHoaLac(day, roll, money, health, energy, knowledge,
         social, progress, spent);
-    if (choice != 1 && choice != 2) { //sự kiện lỗi: báo ngay để thấy khi test
+    if (choice < 1 || choice > 3) { //sự kiện lỗi: báo ngay để thấy khi test
         printf("[LOI] Ngay %d: su kien tra ve %d.\n", day, choice);
     }
     return choice;
@@ -75,7 +71,7 @@ int main(void){
     int day = 1, money = 3000;
     int energy = 75, health = 80;
     int knowledge = 10, social = 50, progress = 0;
-    int attended = 0, aCount = 0;
+    int attended = 0;
     int earned = 0, spent = 0;
     int ws = -1, pt = -1, pe = -1, submitted = 0;
     int weekday;
@@ -124,10 +120,8 @@ int main(void){
             reason = BROKE;
             break;
         }
-        if (health <= 0) {
-            reason = EXHAUSTED;
-            break;
-        }
+        reason = checkBottom(health, energy, knowledge, social);
+        if (reason != PLAYING) break;
 
         //Hai khung hoạt động trong ngày
         for (slot = 1; slot <= 2; slot++) {
@@ -142,31 +136,22 @@ int main(void){
                 action(day, &money, &health, &energy, &knowledge,
                     &social, &progress, &worked, &earned, &spent);
             }
-            if (health <= 0) {
-                reason = EXHAUSTED;
-                break;
-            }
-        } //hết vòng 2 khung: sự kiện, cuối tuần, cuối ngày chỉ chạy 1 lần/ngày
+            reason = checkBottom(health, energy, knowledge, social);
+            if (reason != PLAYING) break;
+        } //hết vòng 2 khung: sự kiện, cuối ngày chỉ chạy 1 lần/ngày
 
         //Sự kiện trong ngày
         if (reason == PLAYING) {
             choice = dailyEvent(day, roll, &money, &health, &energy,
                 &knowledge, &social, &progress, &spent);
-            if (choice == 1) aCount++;
-            if (health <= 0) reason = EXHAUSTED;
-        }
-        //Tổng kết tuần (Chủ nhật)
-        if (reason == PLAYING && day % 7 == 0) {
-            weekend(day, aCount, &health, &energy, &knowledge, &social);
-            aCount = 0;
-            if (health <= 0) reason = EXHAUSTED;
+            reason = checkBottom(health, energy, knowledge, social);
         }
         //Mốc học tập và cập nhật cuối ngày
         if (reason == PLAYING) {
             milestones(day, knowledge, energy, progress,
                 &ws, &pt, &pe, &submitted);
             endDay(&health, &energy, &social);
-            if (health <= 0) reason = EXHAUSTED;
+            reason = checkBottom(health, energy, knowledge, social);
         }
         if (reason == PLAYING) {
             printf("Het ngay %d: M=%d H=%d E=%d K=%d S=%d P=%d\n",
