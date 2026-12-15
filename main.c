@@ -8,7 +8,7 @@
 #include "academic.c"           // examScore, milestones
 #include "events-2.c"           // eventHoaLac + 20 su kien
 //#include "events.c"           // KHONG DUNG: trung ham dailyEvent va thieu events.h
-#include "events-resolve.c"             // recovery, endDay, study, socialAction, ending
+#include "events--resolve.c"             // recovery, endDay, study, socialAction, ending
 
 int readNumber(int min, int max){ //Kiểm soát input của người dùng
     int c, value, valid, digits;
