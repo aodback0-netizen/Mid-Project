@@ -1,4 +1,4 @@
-/* bosung.c - thay cho stub_tam.c: recovery, endDay, study, socialAction,
+/* events-resolve.c: recovery, endDay, study, socialAction,
    checkBottom, ending */
 #define PLAYING 0
 #define BROKE 1
