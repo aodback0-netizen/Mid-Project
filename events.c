@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include "functCall.h"
 #include "events.h"
+#include "events-ending-resolve.c"
 
 int dailyEvent(int day, int roll, int *money, int *health, int *energy,  int *knowledge, int *social, int *progress, int *spent) {
 	int eventType;
