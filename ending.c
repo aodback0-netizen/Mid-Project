@@ -10,8 +10,10 @@
 #define NO_KNOWLEDGE 4
 #define NO_SOCIAL 5
 
-//CAC HAM DUOI DAY LA BAN TAM THOI (file goc chi ghi chu "viet tiep").
-//Nhom da co ban that thi thay the; ten + tham so khop functCall.h.
+/* ====================================================================
+   CAC HAM DUOI DAY LA BAN TAM THOI (file goc chi ghi chu "viet tiep").
+   Nhom da co ban that thi thay the; ten + tham so khop functCall.h.
+   ==================================================================== */
 
 /* Het chi so nao <= 0 la thua. Tra ve ly do hoac PLAYING. */
 int checkBottom(int health, int energy, int knowledge, int social)
@@ -103,12 +105,21 @@ int socialAction(int choice, int *money, int *energy, int *social, int *spent)
 }
 
 /* Bao cao cuoi game theo Project Plan muc 6 / 6.1.
-   THANG: song du 30 ngay, di hoc >= 18/22, nop Assignment dung han, PE >= 5. */
+   THANG: song du 30 ngay, di hoc >= 18/22, nop Assignment dung han, PE >= 5.
+   Moi cach thua co ket cuc rieng; thang chia 4 muc theo chi so cuoi game:
+   kiet que (chi so thap nhat <= 30) / ngheo (tien <= 300) /
+   hoan hao (H,E,K,S >= 70 va PE >= 8) / binh thuong. */
 void ending(int day, int reason, int money, int health, int energy,
     int knowledge, int social, int progress, int attended, int submitted,
     int ws, int pt, int pe, int earned, int spent)
 {
     int win = (reason == PLAYING && attended >= 18 && submitted && pe >= 5);
+    int lowest = health;
+    char lowName = 'H';
+
+    if (energy < lowest)    { lowest = energy;    lowName = 'E'; }
+    if (knowledge < lowest) { lowest = knowledge; lowName = 'K'; }
+    if (social < lowest)    { lowest = social;    lowName = 'S'; }
 
     printf("\n========== BAO CAO CUOI GAME ==========\n");
     printf("Ngay %d | M=%d H=%d E=%d K=%d S=%d P=%d\n",
@@ -119,18 +130,73 @@ void ending(int day, int reason, int money, int health, int energy,
     printf("Nop AS: %s\n", submitted ? "Dung han" : "Khong dung han");
 
     if (win) {
-        printf("THANG: COC SONG SOT!\n");
+        if (lowest <= 30) {
+            printf("THANG: QUA MON NHUNG KIET QUE!\n");
+            switch (lowName) {
+            case 'H':
+                printf("Ban du dieu kien qua mon, nhung suc khoe chi con %d.\n", lowest);
+                printf("Ve nha, me bat nam nghi ca tuan va cam ban thuc khuya.\n");
+                break;
+            case 'E':
+                printf("Ban qua mon, nhung nang luong chi con %d.\n", lowest);
+                printf("Nhan ket qua xong, ban ngu mot mach den het ngay hom sau.\n");
+                break;
+            case 'K':
+                printf("Ban qua mon, nhung kien thuc chi con %d.\n", lowest);
+                printf("May man la chinh, ky sau chac phai hoc lai tu dau.\n");
+                break;
+            default:
+                printf("Ban qua mon, nhung quan he xa hoi chi con %d.\n", lowest);
+                printf("Thanh tich dep, nhung khong con ai de chia se.\n");
+                break;
+            }
+        } else if (money <= 300) {
+            printf("THANG: QUA MON, TUI THI THUNG!\n");
+            printf("Ban qua mon voi %d nghin trong vi. Tuan cuoi chi con mi tom.\n", money);
+        } else if (health >= 70 && energy >= 70 && knowledge >= 70 && social >= 70
+            && pe >= 8) {
+            printf("THANG: COC VANG HE MO PHONG!\n");
+            printf("Chien than deadline. Hoc gioi, khoe, nhieu ban, vi van con tien.\n");
+        } else {
+            printf("THANG: COC SONG SOT!\n");
+            printf("Khong hoan hao, nhung ban da song sot va qua mon o Hoa Lac.\n");
+        }
         return;
     }
-    printf("THUA: ");
+
     switch (reason) {
-    case BROKE:        printf("het tien cho chi phi thiet yeu.\n"); break;
-    case NO_HEALTH:    printf("suc khoe ve 0.\n"); break;
-    case NO_ENERGY:    printf("kiet suc (nang luong ve 0).\n"); break;
-    case NO_KNOWLEDGE: printf("kien thuc ve 0.\n"); break;
-    case NO_SOCIAL:    printf("quan he xa hoi ve 0.\n"); break;
+    case BROKE:
+        printf("THUA: HET TIEN!\n");
+        printf("Ngay %d, vi tien khong con du chi phi thiet yeu. Ban phai goi me xin ve que.\n", day);
+        break;
+    case NO_HEALTH:
+        printf("THUA: NHAP VIEN!\n");
+        printf("Ngay %d, suc khoe ve 0. Ban ngat o hanh lang, xe cap cuu dua ve vien.\n", day);
+        break;
+    case NO_ENERGY:
+        printf("THUA: KIET SUC!\n");
+        printf("Ngay %d, nang luong ve 0. Ban guc xuong ban hoc, khong day noi nua.\n", day);
+        break;
+    case NO_KNOWLEDGE:
+        printf("THUA: BI DINH CHI HOC!\n");
+        printf("Ngay %d, kien thuc ve 0. Nha truong goi phu huynh len lam viec.\n", day);
+        break;
+    case NO_SOCIAL:
+        printf("THUA: CO DON!\n");
+        printf("Ngay %d, quan he xa hoi ve 0. Khong con ban be nao nhan tin cho ban.\n", day);
+        break;
     default:
-        printf("song du 30 ngay nhung chua dat:\n");
+        if (attended < 18) {
+            printf("THUA: BI CAM THI!\n");
+            printf("Ban song du 30 ngay nhung nghi hoc qua nhieu, chi di %d/22 buoi.\n", attended);
+        } else if (!submitted) {
+            printf("THUA: TRE HAN ASSIGNMENT!\n");
+            printf("Ban song du 30 ngay nhung Assignment chi xong %d%%, khong nop dung han.\n", progress);
+        } else {
+            printf("THUA: TRUOT PE!\n");
+            printf("Ban song du 30 ngay nhung PE chi dat %d, can it nhat 5.\n", pe);
+        }
+        printf("Dieu kien con thieu:\n");
         if (attended < 18) printf("  - Di hoc %d/22 (can >= 18)\n", attended);
         if (!submitted)    printf("  - Chua nop Assignment dung han\n");
         if (pe < 5)        printf("  - PE %d (can >= 5)\n", pe);
