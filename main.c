@@ -57,9 +57,17 @@ int isSchoolDay(int day)
 int dailyEvent(int day, int roll, int *money, int *health, int *energy,
     int *knowledge, int *social, int *progress, int *spent)
 {
-    int choice = eventHoaLac(day, roll, money, health, energy, knowledge,
-        social, progress, spent);
-    if (choice < 1 || choice > 3) { //sự kiện lỗi: báo ngay để thấy khi test
+    int choice;
+    //Ngay 5, 10, ..., 30 luon la su kien lon cua events-2.c.
+    //Ngay khac: tung ngau nhien giua 2 file.
+    if (day % 5 != 0 && rand() % 2 == 0) {
+        choice = eventBasic(day, roll, money, health, energy, knowledge,
+            social, progress, spent);
+    } else {
+        choice = eventHoaLac(day, roll, money, health, energy, knowledge,
+            social, progress, spent);
+    }
+    if (choice < 1 || choice > 3) {
         printf("[LOI] Ngay %d: su kien tra ve %d.\n", day, choice);
     }
     return choice;
