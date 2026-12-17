@@ -82,7 +82,7 @@ int main(void){
     int attended = 0;
     int earned = 0, spent = 0;
     int ws = -1, pt = -1, pe = -1, submitted = 0;
-    int weekday;
+    int weekday, moneyBefore;
     int choice = -1;
     int reason = PLAYING, slot, worked;
 
