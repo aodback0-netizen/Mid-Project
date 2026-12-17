@@ -176,5 +176,7 @@ int main(void){
     if (day == 31) day = 30;
     ending(day, reason, money, health, energy, knowledge, social, progress,
         attended, submitted, ws, pt, pe, earned, spent);
+        printf("\nNhan Enter de thoat...");
+    getchar();
     return 0;
 }
