@@ -150,8 +150,12 @@ int main(void){
 
         //Sự kiện trong ngày
         if (reason == PLAYING) {
-            choice = dailyEvent(day, roll, &money, &health, &energy,
+            moneyBefore = money;
+            dailyEvent(day, roll, &money, &health, &energy,
                 &knowledge, &social, &progress, &spent);
+            if (money > moneyBefore) { //tiền thưởng từ sự kiện tính vào earned
+                earned += money - moneyBefore;
+            }
             reason = checkBottom(health, energy, knowledge, social);
         }
         //Mốc học tập và cập nhật cuối ngày
