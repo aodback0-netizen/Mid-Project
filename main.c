@@ -9,7 +9,7 @@
 #include "health.c"                // meal
 #include "academic.c"              // examScore, milestones
 #include "events.c"                // eventBasic + eventHoaLac + cac su kien
-
+#include "weekend.c"
 int readNumber(int min, int max){ //Kiểm soát input của người dùng
     int c, value, valid, digits;
     do {
@@ -80,6 +80,7 @@ int main(void){
     int energy = 75, health = 80;
     int knowledge = 10, social = 50, progress = 0;
     int attended = 0;
+    int weekStart = 0;
     int earned = 0, spent = 0;
     int ws = -1, pt = -1, pe = -1, submitted = 0;
     int weekday, moneyBefore;
@@ -130,7 +131,12 @@ int main(void){
         }
         reason = checkBottom(health, energy, knowledge, social);
         if (reason != PLAYING) break;
-
+          //Chủ nhật
+        if (day % 7 == 0) {
+            weekend(day, attended - weekStart, &health, &energy,
+                &knowledge, &social);
+            weekStart = attended;
+        }
         //Hai khung hoạt động trong ngày
         for (slot = 1; slot <= 2; slot++) {
             printf("\nKhung %d/2\n", slot);
