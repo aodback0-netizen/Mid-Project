@@ -1,47 +1,54 @@
-/* functCall.h - nguyen mau ham chung cua ca nhom.
-   Day la ban CHUAN: ten ham, so luong va THU TU tham so phai giong het.
-   Thu tu chi so luon la: money, health, energy, knowledge, social, progress
-   (M H E K S P). Muon doi gi thi bao nguoi giu main sua file nay truoc. */
+/* functCall.h - kieu du lieu va nguyen mau ham chung cua ca nhom.
+   Day la ban CHUAN: ten ham, so luong va thu tu tham so phai giong het.
+   Moi chi so cua nguoi choi nam trong struct Player; ham nao can doi
+   chi so thi nhan Player *p (con tro), ham chi doc thi nhan const Player *p.
+   Muon doi gi thi bao nguoi giu main sua file nay truoc. */
 #ifndef FUNCTCALL_H
 #define FUNCTCALL_H
+
+/* Du lieu cua nguoi choi */
+typedef struct {
+    int money;      /* tien (nghin dong) */
+    int health;     /* H: suc khoe 0..100 */
+    int energy;     /* E: nang luong 0..100 */
+    int knowledge;  /* K: kien thuc 0..100 */
+    int social;     /* S: quan he 0..100 */
+    int progress;   /* P: tien do Assignment 0..100 */
+    int attended;   /* so buoi da di hoc */
+    int earned;     /* tong tien kiem duoc */
+    int spent;      /* tong tien da chi */
+    int worked;     /* 1 neu hom nay da lam them */
+    int ws, pt, pe; /* diem Workshop, Progress Test, Practical Exam (-1: chua thi) */
+    int submitted;  /* 1 neu nop Assignment dung han */
+} Player;
 
 int readNumber(int min, int max);
 int clamp(int value);
 int isSchoolDay(int day);
-void showStatus(int day, int weekday, int money, int health, int energy,
-    int knowledge, int social, int progress, int attended);
-void ending(int day, int reason, int money, int health, int energy,
-    int knowledge, int social, int progress, int attended, int submitted,
-    int ws, int pt, int pe, int earned, int spent);
-int action(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *worked, int *earned, int *spent);
-int pay(int *money, int *spent, int price);
-void earn(int *money, int *earned, int amount);
-int bill(int day, int *money, int *spent);
-int work(int *money, int *energy, int *worked, int *earned);
-int meal(int *money, int *health, int *energy, int *spent);
-int recovery(int choice, int *health, int *energy, int *social);
-void endDay(int *health, int *energy, int *social);
-void attend(int *energy, int *knowledge, int *attended);
-int study(int choice, int day, int *energy, int *knowledge, int *progress);
+void initPlayer(Player *p);
+void showStatus(int day, int weekday, const Player *p);
+void ending(int day, int reason, const Player *p);
+int checkBottom(const Player *p);
+int action(int day, Player *p);
+int pay(Player *p, int price);
+void earn(Player *p, int amount);
+int bill(int day, Player *p);
+int work(Player *p);
+int meal(Player *p);
+int recovery(int choice, Player *p);
+void endDay(Player *p);
+void attend(Player *p);
+int study(int choice, int day, Player *p);
 int examScore(int knowledge, int energy, int fatigue);
-void milestones(int day, int knowledge, int energy, int progress,
-    int *ws, int *pt, int *pe, int *submitted);
-int socialAction(int choice, int *money, int *energy, int *social, int *spent);
-int resolveEvent(int day, int *money, int *health, int *energy,
-    int *knowledge, int *social, int *progress, int *spent,
-    int am, int ah, int ae, int ak, int as, int ap,
-    int bm, int bh, int be, int bk, int bs, int bp);
-int dailyEvent(int day, int roll, int *money, int *health, int *energy,
-    int *knowledge, int *social, int *progress, int *spent);
-void weekend(int day, int aCount, int *health, int *energy,
-    int *knowledge, int *social);
-
-/* Ham su kien cua tung nguoi: them nguyen mau vao day khi chot ten, dang:
-int eventTen(int day, int roll, int *money, int *health, int *energy,
-    int *knowledge, int *social, int *progress, int *spent);
-*/
-int eventHoaLac(int day, int roll, int *money, int *health, int *energy,
-    int *knowledge, int *social, int *progress, int *spent);
+void milestones(int day, Player *p);
+int socialAction(int choice, Player *p);
+int resolveOptions(int n, Player *p, const char * const text[], const int d[][6]);
+int resolve2(Player *p, const char *t1, const char *t2, const int d[2][6]);
+int resolve3(Player *p, const char *t1, const char *t2, const char *t3,
+    const int d[3][6]);
+int dailyEvent(int day, int roll, Player *p);
+int eventBasic(int day, int roll, Player *p);
+int eventHoaLac(int day, int roll, Player *p);
+void weekend(int day, int aCount, Player *p);
 
 #endif

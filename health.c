@@ -5,11 +5,11 @@
 
 // Bữa ăn mỗi ngày: chọn 1 trong 3 gói (plan mục 2.1).
 // Trả về 0 nếu không đủ tiền cho gói rẻ nhất (main sẽ cho thua), 1 nếu đã ăn.
-int meal(int *money, int *health, int *energy, int *spent)
+int meal(Player *p)
 {
     int choice, price, dh, de, paid;
 
-    if (*money < CHEAPEST_MEAL) {
+    if (p->money < CHEAPEST_MEAL) {
         printf("Khong du %d nghin cho bua an re nhat!\n", CHEAPEST_MEAL);
         return 0;
     }
@@ -27,14 +27,14 @@ int meal(int *money, int *health, int *energy, int *spent)
                 price = 85; dh = 3; de = 10;
                 break;
         }
-        paid = pay(money, spent, price);
+        paid = pay(p, price);
         if (!paid) {
             printf("Khong du tien cho goi %dk. Chon goi khac: ", price);
         }
     } while (!paid);
 
-    *health = clamp(*health + dh);
-    *energy = clamp(*energy + de);
-    printf("Da an goi %dk: H%+d E%+d, con %d nghin.\n", price, dh, de, *money);
+    p->health = clamp(p->health + dh);
+    p->energy = clamp(p->energy + de);
+    printf("Da an goi %dk: H%+d E%+d, con %d nghin.\n", price, dh, de, p->money);
     return 1;
 }

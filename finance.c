@@ -7,57 +7,57 @@
 #define WORK_ENERGY 28  //năng lượng mất mỗi lần làm thêm
 
 // Trừ tiền nếu đủ. Trả về 1 nếu trả được, 0 nếu không đủ (khi đó không trừ gì).
-int pay(int *money, int *spent, int price)
+int pay(Player *p, int price)
 {
-    if (price < 0 || *money < price) {
+    if (price < 0 || p->money < price) {
         return 0;
     }
-    *money = *money - price;
-    *spent = *spent + price;
+    p->money = p->money - price;
+    p->spent = p->spent + price;
     return 1;
 }
 
 // Cộng tiền kiếm được. Bỏ qua số âm để không ai dùng earn() để trừ tiền.
-void earn(int *money, int *earned, int amount)
+void earn(Player *p, int amount)
 {
     if (amount <= 0) {
         return;
     }
-    *money = *money + amount;
-    *earned = *earned + amount;
+    p->money = p->money + amount;
+    p->earned = p->earned + amount;
 }
 
 // Ngày 14 và 28 phải trả hóa đơn. Trả về 0 nếu không đủ tiền (main sẽ cho thua).
-int bill(int day, int *money, int *spent)
+int bill(int day, Player *p)
 {
     if (day != 14 && day != 28) {
         return 1;
     }
     printf("Hoa don dien nuoc ngay %d: %d nghin.\n", day, BILL_COST);
-    if (!pay(money, spent, BILL_COST)) {
+    if (!pay(p, BILL_COST)) {
         printf("Khong du tien tra hoa don!\n");
         return 0;
     }
-    printf("Da tra hoa don, con %d nghin.\n", *money);
+    printf("Da tra hoa don, con %d nghin.\n", p->money);
     return 1;
 }
 
 // Làm thêm: tối đa 1 lần/ngày và phải đủ năng lượng.
 // Trả về 0 nếu không làm được (in rõ lý do), 1 nếu làm được.
-int work(int *money, int *energy, int *worked, int *earned)
+int work(Player *p)
 {
-    if (*worked) {
+    if (p->worked) {
         printf("Hom nay da lam them roi.\n");
         return 0;
     }
-    if (*energy <= WORK_ENERGY) {   /* lam xong ma E = 0 la thua */
+    if (p->energy <= WORK_ENERGY) {   /* lam xong ma E = 0 la thua */
         printf("Can hon %d nang luong de lam them (dang co %d).\n",
-            WORK_ENERGY, *energy);
+            WORK_ENERGY, p->energy);
         return 0;
     }
-    *energy = *energy - WORK_ENERGY;
-    earn(money, earned, WORK_PAY);
-    *worked = 1;
+    p->energy = p->energy - WORK_ENERGY;
+    earn(p, WORK_PAY);
+    p->worked = 1;
     printf("Lam them: +%d nghin, E -%d.\n", WORK_PAY, WORK_ENERGY);
     return 1;
 }

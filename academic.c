@@ -25,33 +25,32 @@ int examScore(int knowledge, int energy, int fatigue)
 
 // Các mốc học tập (plan mục 3.2):
 // ngày 5 Workshop, ngày 10 Progress Test, ngày 24 hạn Assignment, ngày 29 Practical Exam.
-void milestones(int day, int knowledge, int energy, int progress,
-    int *ws, int *pt, int *pe, int *submitted)
+void milestones(int day, Player *p)
 {
     switch (day) {
         case 5:
-            *ws = examScore(knowledge, energy, 0);
-            printf("[MOC] Workshop: %d/10\n", *ws);
+            p->ws = examScore(p->knowledge, p->energy, 0);
+            printf("[MOC] Workshop: %d/10\n", p->ws);
             break;
         case 10:
-            *pt = examScore(knowledge, energy, 1);
-            printf("[MOC] Progress Test: %d/10\n", *pt);
-            if (energy < TIRED_ENERGY) {
+            p->pt = examScore(p->knowledge, p->energy, 1);
+            printf("[MOC] Progress Test: %d/10\n", p->pt);
+            if (p->energy < TIRED_ENERGY) {
                 printf("      (met nen bi tru diem)\n");
             }
             break;
         case 24:
-            *submitted = (progress >= 100);
-            if (*submitted) {
+            p->submitted = (p->progress >= 100);
+            if (p->submitted) {
                 printf("[MOC] Nop Assignment dung han!\n");
             } else {
-                printf("[MOC] Lo han Assignment: moi xong %d%%.\n", progress);
+                printf("[MOC] Lo han Assignment: moi xong %d%%.\n", p->progress);
             }
             break;
         case 29:
-            *pe = examScore(knowledge, energy, 1);
-            printf("[MOC] Practical Exam: %d/10\n", *pe);
-            if (energy < TIRED_ENERGY) {
+            p->pe = examScore(p->knowledge, p->energy, 1);
+            printf("[MOC] Practical Exam: %d/10\n", p->pe);
+            if (p->energy < TIRED_ENERGY) {
                 printf("      (met nen bi tru diem)\n");
             }
             break;

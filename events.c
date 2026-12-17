@@ -7,8 +7,7 @@
 #include "events.h"
 
 /* ================= PHAN 1: eventBasic (2 lua chon) ================= */
-int eventBasic(int day, int roll, int *money, int *health, int *energy,
-    int *knowledge, int *social, int *progress, int *spent)
+int eventBasic(int day, int roll, Player *p)
 {
     int eventType = rand() % 100;
     int eventID;
@@ -23,38 +22,32 @@ int eventBasic(int day, int roll, int *money, int *health, int *energy,
         case 1: {
             const int d[2][6] = { {-150, 0, 0, 0, 0, 5}, {0, 0, 0, 0, 5, 2} };
             printf("\n[Ngay %d] LAPTOP CUA BAN BAT NGO BI HONG!\n", day);
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Mang di sua", "Nho ban giup", d);
+            return resolve2(p, "Mang di sua", "Nho ban giup", d);
         }
         case 2: {
             const int d[2][6] = { {0, 0, -12, 0, 0, 20}, {0, 0, 0, 0, 5, 12} };
             printf("\n[Ngay %d] HAN NOP ASSIGNMENT DANG DEN GAN!\n", day);
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Thuc hien ngay", "Lam cung nhom", d);
+            return resolve2(p, "Thuc hien ngay", "Lam cung nhom", d);
         }
         case 3: {
             const int d[2][6] = { {-100, 15, 0, 0, 0, 0}, {0, 5, 8, 0, 0, -5} };
             printf("\n[Ngay %d] BAN CAM THAY KHONG KHOE!\n", day);
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Di kham", "Nghi ngoi", d);
+            return resolve2(p, "Di kham", "Nghi ngoi", d);
         }
         case 4: {
             const int d[2][6] = { {200, 0, -15, 0, 0, 0}, {0, 0, 3, 5, 0, 0} };
             printf("\n[Ngay %d] Ban nhan duoc mot cong viec tot!\n", day);
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Nhan viec", "Tu choi", d);
+            return resolve2(p, "Nhan viec", "Tu choi", d);
         }
         case 5: {
             const int d[2][6] = { {0, 0, -10, 10, 0, 0}, {0, 0, 0, 6, 5, 0} };
             printf("\n[Ngay %d] Ban co co hoi nhan hoc bong!\n", day);
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Tap trung on tap", "Nho ban hoc cung", d);
+            return resolve2(p, "Tap trung on tap", "Nho ban hoc cung", d);
         }
         default: {
             const int d[2][6] = { {0, 0, -8, 0, 10, 0}, {0, 0, 0, 6, 0, 5} };
             printf("\n[Ngay %d] Lop ban to chuc mot su kien lon!\n", day);
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Tham gia", "O lai hoc", d);
+            return resolve2(p, "Tham gia", "O lai hoc", d);
         }
         }
     } else {
@@ -65,92 +58,77 @@ int eventBasic(int day, int roll, int *money, int *health, int *energy,
         case 1: {
             const int d[2][6] = { {-100, 5, 0, 0, 0, 0}, {0, 0, 5, 0, 0, 0} };
             printf("Ban tim duoc mot bua an gia re.\n");
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Mua bua an", "Tu nau an", d);
+            return resolve2(p, "Mua bua an", "Tu nau an", d);
         }
         case 2: {
             const int d[2][6] = { {0, 0, 0, 8, 0, 0}, {0, 5, 0, 0, 0, 0} };
             printf("Ban co thoi gian den thu vien.\n");
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Doc sach", "Nghi ngoi", d);
+            return resolve2(p, "Doc sach", "Nghi ngoi", d);
         }
         case 3: {
             const int d[2][6] = { {0, 0, -5, 0, 8, 0}, {0, 0, 5, 0, 0, 0} };
             printf("Ban cung phong can ban giup do.\n");
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Giup ban", "Tu choi", d);
+            return resolve2(p, "Giup ban", "Tu choi", d);
         }
         case 4: {
             const int d[2][6] = { {200, 0, -8, 0, 0, 0}, {0, 5, 0, 0, 0, 0} };
             printf("Ban co co hoi lam them.\n");
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Lam them", "Tu choi", d);
+            return resolve2(p, "Lam them", "Tu choi", d);
         }
         case 5: {
             const int d[2][6] = { {0, 0, -5, 5, 0, 0}, {-100, 0, 0, 5, 0, 0} };
             printf("Ban lam that lac tai lieu hoc tap.\n");
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Tim lai", "Mua tai lieu moi", d);
+            return resolve2(p, "Tim lai", "Mua tai lieu moi", d);
         }
         case 6: {
             const int d[2][6] = { {0, 0, -5, 0, 8, 0}, {0, 0, 0, 5, 0, 0} };
             printf("Ban be ru ban tham gia tro choi nho.\n");
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Tham gia", "Tu choi", d);
+            return resolve2(p, "Tham gia", "Tu choi", d);
         }
         case 7: {
             const int d[2][6] = { {-100, 0, 5, 0, 0, 0}, {0, 3, -8, 0, 0, 0} };
             printf("Xe cua ban gap truc trac.\n");
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Sua xe", "Di bo", d);
+            return resolve2(p, "Sua xe", "Di bo", d);
         }
         case 8: {
             const int d[2][6] = { {0, 0, -5, 8, 0, 0}, {0, 0, 0, 0, 3, 0} };
             printf("Ban bat ngo co mot bai kiem tra nho.\n");
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "On tap", "Bo qua", d);
+            return resolve2(p, "On tap", "Bo qua", d);
         }
         case 9: {
             const int d[2][6] = { {0, 0, -8, 3, 0, 0}, {0, 5, 0, 0, 0, 0} };
             printf("Ban ngu quen va suyt tre hoc.\n");
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Chay den lop", "Nghi ngoi", d);
+            return resolve2(p, "Chay den lop", "Nghi ngoi", d);
         }
         case 10: {
             const int d[2][6] = { {0, 0, -5, 8, 0, 0}, {0, 0, 0, 0, 0, 3} };
             printf("Ban tim duoc tai lieu hoc tap online.\n");
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Hoc tai lieu", "Luu lai de sau", d);
+            return resolve2(p, "Hoc tai lieu", "Luu lai de sau", d);
         }
         case 11: {
             const int d[2][6] = { {0, 0, 0, 0, 8, 0}, {0, 0, 0, 5, 0, 0} };
             printf("Ban quen duoc mot nguoi ban moi.\n");
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Tro chuyen", "Tro ve hoc bai", d);
+            return resolve2(p, "Tro chuyen", "Tro ve hoc bai", d);
         }
         case 12: {
             const int d[2][6] = { {-100, 0, 0, 0, 8, 0}, {0, 0, 0, 5, 0, 0} };
             printf("Ban be ru di ca phe.\n");
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Di cung", "Tu choi", d);
+            return resolve2(p, "Di cung", "Tu choi", d);
         }
         case 13: {
             const int d[2][6] = { {0, 0, -8, 8, 5, 0}, {0, 0, 0, 5, 0, 0} };
             printf("Nhom hoc tap cua ban dang can nguoi ho tro.\n");
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Tham gia", "Tu hoc", d);
+            return resolve2(p, "Tham gia", "Tu hoc", d);
         }
         case 14: {
             const int d[2][6] = { {0, 5, 0, 0, 0, 0}, {0, 0, -8, 5, 0, 0} };
             printf("Thoi tiet hom nay khong tot.\n");
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "O trong phong", "Van di hoc", d);
+            return resolve2(p, "O trong phong", "Van di hoc", d);
         }
         default: {
             const int d[2][6] = { {0, 5, -5, 0, 0, 0}, {0, 0, 0, 0, 3, 0} };
             printf("Phong cua ban qua bo bon.\n");
-            return resolve2(money, health, energy, knowledge, social, progress, spent,
-                "Don dep", "Bo qua", d);
+            return resolve2(p, "Don dep", "Bo qua", d);
         }
         }
     }
@@ -163,8 +141,7 @@ int eventBasic(int day, int roll, int *money, int *health, int *energy,
    3 = mat nhieu duoc nhieu. */
 
 /* ===== SU KIEN THUONG ===== */
-int eventMatDien(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int eventMatDien(int day, Player *p)
 {
     const int d[3][6] = {
         {-60, 0, 12, 0, 0, 0}, /* 1: M H E K S P */
@@ -173,14 +150,13 @@ int eventMatDien(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n[Ngay %d] Dom mat dien giua trua nong!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Ra quan co dieu hoa",
         "Ngoi hanh lang tam chuyen",
         "Vac laptop di bo ra thu vien", d);
 }
 
-int eventTroiNom(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int eventTroiNom(int day, Player *p)
 {
     const int d[3][6] = {
         {-40, 8, 0, 0, 0, 0}, /* 1: M H E K S P */
@@ -189,14 +165,13 @@ int eventTroiNom(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n[Ngay %d] Troi nom, quan ao mai khong kho!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Mang ra tiem say",
         "Muon ban ao mac tam",
         "Giat lai ca dong, say quat ca toi", d);
 }
 
-int eventSinhNhat(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int eventSinhNhat(int day, Player *p)
 {
     const int d[3][6] = {
         {-70, 0, 0, 0, 10, 0}, /* 1: M H E K S P */
@@ -205,14 +180,13 @@ int eventSinhNhat(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n[Ngay %d] Toi nay sinh nhat ban cung Dom!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Gop tien mua banh",
         "Vien co ban on bai",
         "Thau dem to chuc tiec bat ngo", d);
 }
 
-int eventDanBo(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int eventDanBo(int day, Player *p)
 {
     const int d[3][6] = {
         {-25, 0, 6, 0, 0, 0}, /* 1: M H E K S P */
@@ -221,14 +195,13 @@ int eventDanBo(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n[Ngay %d] Dan bo Hoa Lac dung chan giua duong!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Goi xe om di duong vong",
         "Dung quay clip gui nhom",
         "Lua bo giup bac nong dan", d);
 }
 
-int eventSapWifi(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int eventSapWifi(int day, Player *p)
 {
     const int d[3][6] = {
         {-30, 0, 0, 0, 0, 6}, /* 1: M H E K S P */
@@ -237,14 +210,13 @@ int eventSapWifi(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n[Ngay %d] Wifi Dom sap dung luc can!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Mua goi 4G",
         "Ru ca phong choi ma soi",
         "Tu mo sua router ca buoi", d);
 }
 
-int eventMeGoi(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int eventMeGoi(int day, Player *p)
 {
     const int d[3][6] = {
         {-35, 0, 10, 0, 0, 0}, /* 1: M H E K S P */
@@ -253,14 +225,13 @@ int eventMeGoi(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n[Ngay %d] Me goi video luc ban dang code!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Dat do an, vua an vua noi chuyen",
         "Xin me goi sau",
         "Noi chuyen ca tieng roi code bu", d);
 }
 
-int eventMuoi(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int eventMuoi(int day, Player *p)
 {
     const int d[3][6] = {
         {-50, 6, 0, 0, 0, 0}, /* 1: M H E K S P */
@@ -269,14 +240,13 @@ int eventMuoi(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n[Ngay %d] Muoi Dom tan cong ca dem!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Mua vot muoi",
         "Thuc duoi muoi, tien the on bai",
         "Tong ve sinh ca phong luc nua dem", d);
 }
 
-int eventMuaNgap(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int eventMuaNgap(int day, Player *p)
 {
     const int d[3][6] = {
         {-30, 0, 8, 0, 0, 0}, /* 1: M H E K S P */
@@ -285,14 +255,13 @@ int eventMuaNgap(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n[Ngay %d] Mua ngap duong den giang duong!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Goi xe cho do met",
         "Loi bo cung dam ban",
         "Di vong tim duong kho, vua di vua on", d);
 }
 
-int eventKaraoke(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int eventKaraoke(int day, Player *p)
 {
     const int d[3][6] = {
         {-45, 0, 0, 0, 0, 7}, /* 1: M H E K S P */
@@ -301,14 +270,13 @@ int eventKaraoke(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n[Ngay %d] Phong ben mo karaoke am i!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Ra quan ca phe ngoi lam bai",
         "Deo tai nghe, ngoi on bai",
         "Sang hat toi khuya cung ca tang", d);
 }
 
-int eventMeoDom(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int eventMeoDom(int day, Player *p)
 {
     const int d[3][6] = {
         {-20, 0, 0, 0, 7, 0}, /* 1: M H E K S P */
@@ -317,14 +285,13 @@ int eventMeoDom(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n[Ngay %d] Meo hoang chui vao phong ban!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Mua pate cho meo an",
         "Be meo ra ngoai, lam bai",
         "Nhan nuoi tam, don dep ca buoi", d);
 }
 
-int eventTinhNguyen(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int eventTinhNguyen(int day, Player *p)
 {
     const int d[3][6] = {
         {-40, 0, 0, 0, 6, 0}, /* 1: M H E K S P */
@@ -333,14 +300,13 @@ int eventTinhNguyen(int day, int *money, int *health, int *energy, int *knowledg
     };
 
     printf("\n[Ngay %d] CLB can nguoi lam tinh nguyen ca ngay!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Ung ho tien thay vi di",
         "Tu choi, o phong nghi",
         "Xung phong di ca ngay", d);
 }
 
-int eventHackathon(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int eventHackathon(int day, Player *p)
 {
     const int d[3][6] = {
         {-30, 0, 8, 0, 0, 0}, /* 1: M H E K S P */
@@ -349,14 +315,13 @@ int eventHackathon(int day, int *money, int *health, int *energy, int *knowledge
     };
 
     printf("\n[Ngay %d] CLB ru thi hackathon xuyen dem!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Mua nuoc tang luc, xem co vu",
         "O nha ngu som",
         "Thuc trang cung team", d);
 }
 
-int eventDemNhac(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int eventDemNhac(int day, Player *p)
 {
     const int d[3][6] = {
         {-60, 0, 0, 0, 10, 0}, /* 1: M H E K S P */
@@ -365,14 +330,13 @@ int eventDemNhac(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n[Ngay %d] Dem nhac o truong, crush/nguoi thuong cung di!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Mua ve di quay",
         "O phong on bai mot minh",
         "Xin vao hau can de xem mien phi", d);
 }
 
-int eventChayHo(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int eventChayHo(int day, Player *p)
 {
     const int d[3][6] = {
         {-75, 12, 0, 0, 0, 0}, /* 1: M H E K S P */
@@ -381,15 +345,14 @@ int eventChayHo(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n[Ngay %d] Lop to chuc chay bo quanh ho luc 5h sang!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Mua giay chay moi roi di",
         "Trum chan ngu tiep",
         "Day chay ca vong voi lop", d);
 }
 
 /* ===== SU KIEN LON: phat nang hoac thuong khong mat gi ===== */
-int bigSotCao(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int bigSotCao(int day, Player *p)
 {
     const int d[3][6] = {
         {-80, 0, -6, 0, 0, -4}, /* 1: M H E K S P */
@@ -398,14 +361,13 @@ int bigSotCao(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n=== SU KIEN LON ===\n[Ngay %d] Nua dem ban sot cao!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Di vien kham",
         "Tu nam chiu o Dom",
         "Uong tam thuoc roi thuc chay deadline", d);
 }
 
-int bigHoanDeadline(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int bigHoanDeadline(int day, Player *p)
 {
     const int d[3][6] = {
         {0, 0, 0, 0, 0, 8}, /* 1: M H E K S P */
@@ -414,14 +376,13 @@ int bigHoanDeadline(int day, int *money, int *health, int *energy, int *knowledg
     };
 
     printf("\n=== SU KIEN LON ===\n[Ngay %d] Thay bao hoan deadline ca tuan!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Tranh thu lam truoc bai",
         "Ngu bu cho da",
         "Ru ban di choi xa stress", d);
 }
 
-int bigMatCode(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int bigMatCode(int day, Player *p)
 {
     const int d[3][6] = {
         {-80, 0, -8, 0, 0, -4}, /* 1: M H E K S P */
@@ -430,14 +391,13 @@ int bigMatCode(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n=== SU KIEN LON ===\n[Ngay %d] O cung hong, mat sach code assignment!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Mang di cuu du lieu",
         "Thuc dem code lai tu dau",
         "Nho ca nhom giup, no an tinh", d);
 }
 
-int bigVoDich(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int bigVoDich(int day, Player *p)
 {
     const int d[3][6] = {
         {0, 0, 8, 0, 10, 0}, /* 1: M H E K S P */
@@ -446,14 +406,13 @@ int bigVoDich(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n=== SU KIEN LON ===\n[Ngay %d] Doi cua Dom ban vo dich giai truong!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "An mung cung ca doi",
         "Ve ngu mot giac that ngon",
         "Hung khi len, ngoi vao code", d);
 }
 
-int bigCaiNhau(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int bigCaiNhau(int day, Player *p)
 {
     const int d[3][6] = {
         {-80, 0, -8, 0, -4, 0}, /* 1: M H E K S P */
@@ -462,14 +421,13 @@ int bigCaiNhau(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n=== SU KIEN LON ===\n[Ngay %d] Cai nhau to voi crush/nguoi thuong!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Mua qua lam hoa",
         "Im lang, mac ke",
         "Nhan tin giai thich ca dem", d);
 }
 
-int bigTaiLieu(int day, int *money, int *health, int *energy, int *knowledge,
-    int *social, int *progress, int *spent)
+int bigTaiLieu(int day, Player *p)
 {
     const int d[3][6] = {
         {0, 0, 0, 4, 0, 6}, /* 1: M H E K S P */
@@ -478,81 +436,60 @@ int bigTaiLieu(int day, int *money, int *health, int *energy, int *knowledge,
     };
 
     printf("\n=== SU KIEN LON ===\n[Ngay %d] Anh chi khoa tren tang bo tai lieu xin!\n", day);
-    return resolve3(money, health, energy, knowledge, social, progress, spent,
+    return resolve3(p,
         "Tu minh nghien ngam",
         "Chia se cho ca nhom",
         "Doc luot, de danh suc", d);
 }
 
 /* Ngay 5, 10, ..., 30: su kien lon. Ngay khac: su kien thuong. */
-int eventHoaLac(int day, int roll, int *money, int *health, int *energy,
-    int *knowledge, int *social, int *progress, int *spent)
+int eventHoaLac(int day, int roll, Player *p)
 {
     if (day % 5 == 0) {
         switch (day / 5 - 1) {
         case 0:
-            return bigSotCao(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return bigSotCao(day, p);
         case 1:
-            return bigHoanDeadline(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return bigHoanDeadline(day, p);
         case 2:
-            return bigMatCode(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return bigMatCode(day, p);
         case 3:
-            return bigVoDich(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return bigVoDich(day, p);
         case 4:
-            return bigCaiNhau(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return bigCaiNhau(day, p);
         default:
-            return bigTaiLieu(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return bigTaiLieu(day, p);
         }
     } else {
         switch ((day * 3 + roll) % 14) {
         case 0:
-            return eventMatDien(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return eventMatDien(day, p);
         case 1:
-            return eventTroiNom(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return eventTroiNom(day, p);
         case 2:
-            return eventSinhNhat(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return eventSinhNhat(day, p);
         case 3:
-            return eventDanBo(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return eventDanBo(day, p);
         case 4:
-            return eventSapWifi(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return eventSapWifi(day, p);
         case 5:
-            return eventMeGoi(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return eventMeGoi(day, p);
         case 6:
-            return eventMuoi(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return eventMuoi(day, p);
         case 7:
-            return eventMuaNgap(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return eventMuaNgap(day, p);
         case 8:
-            return eventKaraoke(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return eventKaraoke(day, p);
         case 9:
-            return eventMeoDom(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return eventMeoDom(day, p);
         case 10:
-            return eventTinhNguyen(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return eventTinhNguyen(day, p);
         case 11:
-            return eventHackathon(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return eventHackathon(day, p);
         case 12:
-            return eventDemNhac(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return eventDemNhac(day, p);
         default:
-            return eventChayHo(day, money, health, energy,
-                knowledge, social, progress, spent);
+            return eventChayHo(day, p);
         }
     }
 }

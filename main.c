@@ -53,19 +53,35 @@ int isSchoolDay(int day)
     return (day - 1) % 7 < 5;
 }
 
+//Gán chỉ số ban đầu cho người chơi (plan mục 5)
+void initPlayer(Player *p)
+{
+    p->money = 3000;
+    p->health = 80;
+    p->energy = 75;
+    p->knowledge = 10;
+    p->social = 50;
+    p->progress = 0;
+    p->attended = 0;
+    p->earned = 0;
+    p->spent = 0;
+    p->worked = 0;
+    p->ws = -1;
+    p->pt = -1;
+    p->pe = -1;
+    p->submitted = 0;
+}
+
 //Nối vòng lặp ngày với file sự kiện đang dùng (events-2.c)
-int dailyEvent(int day, int roll, int *money, int *health, int *energy,
-    int *knowledge, int *social, int *progress, int *spent)
+int dailyEvent(int day, int roll, Player *p)
 {
     int choice;
     //Ngay 5, 10, ..., 30 luon la su kien lon cua events-2.c.
     //Ngay khac: tung ngau nhien giua 2 file.
     if (day % 5 != 0 && rand() % 2 == 0) {
-        choice = eventBasic(day, roll, money, health, energy, knowledge,
-            social, progress, spent);
+        choice = eventBasic(day, roll, p);
     } else {
-        choice = eventHoaLac(day, roll, money, health, energy, knowledge,
-            social, progress, spent);
+        choice = eventHoaLac(day, roll, p);
     }
     if (choice < 1 || choice > 3) {
         printf("[LOI] Ngay %d: su kien tra ve %d.\n", day, choice);
@@ -74,18 +90,16 @@ int dailyEvent(int day, int roll, int *money, int *health, int *energy,
 }
 
 int main(void){
+    Player player;   //toàn bộ chỉ số của người chơi
     unsigned int seed;
     int roll;
-    int day = 1, money = 3000;
-    int energy = 75, health = 80;
-    int knowledge = 10, social = 50, progress = 0;
-    int attended = 0;
+    int day = 1;
     int weekStart = 0;
-    int earned = 0, spent = 0;
-    int ws = -1, pt = -1, pe = -1, submitted = 0;
-    int weekday, moneyBefore;
+    int weekday;
     int choice = -1;
-    int reason = PLAYING, slot, worked;
+    int reason = PLAYING, slot;
+
+    initPlayer(&player);
 
     printf("HOLA SURVIVAL v2.0 - 30 ngay song sot o Hoa Lac\n");
     printf("Me chuyen 3 trieu dong roi nhe. Hoc hanh tu te!\n");
@@ -109,7 +123,7 @@ int main(void){
     }
 
     while (day <= 30 && reason == PLAYING) {
-        choice = -1; worked = 0;
+        choice = -1; player.worked = 0;
         roll = rand() % 3 + 1;
         if (day % 7 == 0) {
             weekday = 8;
@@ -117,25 +131,23 @@ int main(void){
         else {
             weekday = (day % 7) + 1;
         }
-        showStatus(day, weekday, money, health, energy, knowledge, social,
-            progress, attended); //hiển thị trạng thái
+        showStatus(day, weekday, &player); //hiển thị trạng thái
 
         //Hóa đơn và ăn uống
-        if (!bill(day, &money, &spent)) {
+        if (!bill(day, &player)) {
             reason = BROKE;
             break;
         }
-        if (!meal(&money, &health, &energy, &spent)) {
+        if (!meal(&player)) {
             reason = BROKE;
             break;
         }
-        reason = checkBottom(health, energy, knowledge, social);
+        reason = checkBottom(&player);
         if (reason != PLAYING) break;
-          //Chủ nhật
+        //Chủ nhật
         if (day % 7 == 0) {
-            weekend(day, attended - weekStart, &health, &energy,
-                &knowledge, &social);
-            weekStart = attended;
+            weekend(day, player.attended - weekStart, &player);
+            weekStart = player.attended;
         }
         //Hai khung hoạt động trong ngày
         for (slot = 1; slot <= 2; slot++) {
@@ -143,46 +155,38 @@ int main(void){
             if (slot == 1 && isSchoolDay(day)) {
                 printf("1.Di hoc  2.Nghi hoc, chon hoat dong: ");
                 choice = readNumber(1, 2);
-                if (choice == 1) attend(&energy, &knowledge, &attended);
-                else action(day, &money, &health, &energy, &knowledge,
-                    &social, &progress, &worked, &earned, &spent);
+                if (choice == 1) attend(&player);
+                else action(day, &player);
             } else {
-                action(day, &money, &health, &energy, &knowledge,
-                    &social, &progress, &worked, &earned, &spent);
+                action(day, &player);
             }
-            reason = checkBottom(health, energy, knowledge, social);
+            reason = checkBottom(&player);
             if (reason != PLAYING) break;
         } //hết vòng 2 khung: sự kiện, cuối ngày chỉ chạy 1 lần/ngày
 
         //Sự kiện trong ngày
         if (reason == PLAYING) {
-            moneyBefore = money;
-            dailyEvent(day, roll, &money, &health, &energy,
-                &knowledge, &social, &progress, &spent);
-            if (money > moneyBefore) { //tiền thưởng từ sự kiện tính vào earned
-                earned += money - moneyBefore;
-            }
-            reason = checkBottom(health, energy, knowledge, social);
+            dailyEvent(day, roll, &player); //tiền thưởng đã đi qua earn() trong resolveOptions
+            reason = checkBottom(&player);
         }
         //Mốc học tập và cập nhật cuối ngày
         if (reason == PLAYING) {
-            milestones(day, knowledge, energy, progress,
-                &ws, &pt, &pe, &submitted);
-            endDay(&health, &energy, &social);
-            reason = checkBottom(health, energy, knowledge, social);
+            milestones(day, &player);
+            endDay(&player);
+            reason = checkBottom(&player);
         }
         if (reason == PLAYING) {
             printf("Het ngay %d: M=%d H=%d E=%d K=%d S=%d P=%d\n",
-                day, money, health, energy, knowledge, social, progress);
+                day, player.money, player.health, player.energy,
+                player.knowledge, player.social, player.progress);
             day++;
         }
     } //hết vòng 30 ngày
 
     //Báo cáo cuối game: nằm NGOÀI vòng while nên luôn chạy đúng 1 lần
     if (day == 31) day = 30;
-    ending(day, reason, money, health, energy, knowledge, social, progress,
-        attended, submitted, ws, pt, pe, earned, spent);
-        printf("\nNhan Enter de thoat...");
+    ending(day, reason, &player);
+    printf("\nNhan Enter de thoat...");
     getchar();
     return 0;
 }

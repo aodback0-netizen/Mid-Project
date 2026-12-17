@@ -1,9 +1,7 @@
 #include <stdio.h>
+#include "functCall.h"
 
-int readNumber(int min, int max);
-
-void weekend(int day, int aCount, int *health, int *energy,
-    int *knowledge, int *social)
+void weekend(int day, int aCount, Player *p)
 {
     int choice;
     int ok;
@@ -26,7 +24,7 @@ void weekend(int day, int aCount, int *health, int *energy,
         printf("Nghi hoc nhieu, khong co thuong chuyen can.\n");
     }
 
-    printf("\nChon hoat dong cho Chu nhat (E=%d):\n", *energy);
+    printf("\nChon hoat dong cho Chu nhat (E=%d):\n", p->energy);
     printf("1. Ngu nuong        H+3 E+25\n");
     printf("2. On bai           E-10 K+8\n");
     printf("3. Gap ban be       H+1 E-8 S+12\n");
@@ -38,17 +36,17 @@ void weekend(int day, int aCount, int *health, int *energy,
         ok = 1;
         switch (choice) {
             case 2:
-                if (*energy <= 10) {
+                if (p->energy <= 10) {
                     ok = 0;
                 }
                 break;
             case 3:
-                if (*energy <= 8) {
+                if (p->energy <= 8) {
                     ok = 0;
                 }
                 break;
             case 4:
-                if (*energy <= 12) {
+                if (p->energy <= 12) {
                     ok = 0;
                 }
                 break;
@@ -85,24 +83,24 @@ void weekend(int day, int aCount, int *health, int *energy,
             break;
     }
 
-    *health = *health + dh;
-    if (*health > 100) {
-        *health = 100;
+    p->health = p->health + dh;
+    if (p->health > 100) {
+        p->health = 100;
     }
-    *energy = *energy + de;
-    if (*energy > 100) {
-        *energy = 100;
+    p->energy = p->energy + de;
+    if (p->energy > 100) {
+        p->energy = 100;
     }
-    *knowledge = *knowledge + dk;
-    if (*knowledge > 100) {
-        *knowledge = 100;
+    p->knowledge = p->knowledge + dk;
+    if (p->knowledge > 100) {
+        p->knowledge = 100;
     }
-    *social = *social + ds;
-    if (*social > 100) {
-        *social = 100;
+    p->social = p->social + ds;
+    if (p->social > 100) {
+        p->social = 100;
     }
 
     printf("Thay doi: H%+d E%+d K%+d S%+d\n", dh, de, dk, ds);
     printf("Sau cuoi tuan: H=%d E=%d K=%d S=%d\n",
-        *health, *energy, *knowledge, *social);
+        p->health, p->energy, p->knowledge, p->social);
 }
