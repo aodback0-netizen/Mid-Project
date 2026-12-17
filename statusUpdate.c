@@ -26,7 +26,7 @@ int action(int day, Player *p)
             p->money, p->health, p->energy, p->knowledge, p->social, p->progress);
         printf("\n1.On PRF  2.Code AS  3.Hoc nhom  4.Lam them\n");
         printf("5.Nghi Dom  6.Di bo  7.Vovinam  8.CLB\n");
-        printf("9.Hen ban  10.Tro chuyen  11.Giai tri  0.Luu va thoat\n");
+        printf("9.Hen ban  10.Tro chuyen  11.Giai tri (50k)  0.Luu va thoat\n");
         printf("Chon hoat dong: ");
         choice = readNumber(0, 11);
         if (choice == 0) {
