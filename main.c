@@ -14,8 +14,15 @@
 #include "savegame.c"              // luu/tai van choi (New Game / Load Game)
 #include "weekend.c"
 
-static EventData gEvents[MAX_BINARY_EVENTS];
+static EventData *gEvents = NULL;
 static int gEventCount = 0;
+
+static void freeEvents(void)
+{
+    free(gEvents);
+    gEvents = NULL;
+    gEventCount = 0;
+}
 int readNumber(int min, int max){ //Kiểm soát input của người dùng
     int c, value, valid, digits;
     do {
@@ -120,11 +127,12 @@ int main(void){
     int hasSave;
     int reason = PLAYING, slot, startSlot;
 
-    gEventCount = ensureEventsBinary(EVENTS_BIN_FILE, gEvents, MAX_BINARY_EVENTS);
-    if (gEventCount <= 0) {
+    gEvents = ensureEventsBinary(EVENTS_BIN_FILE, &gEventCount);
+    if (gEvents == NULL || gEventCount <= 0) {
         printf("[LOI] Khong the khoi tao/doc file su kien nhi phan %s.\n", EVENTS_BIN_FILE);
         return 1;
     }
+    atexit(freeEvents);
 
     printf("HOLA SURVIVAL v2.0 - 30 ngay song sot o Hoa Lac\n");
     hasSave = loadGame(SAVE_GAME_FILE, &save);
