@@ -43,8 +43,8 @@ int eventBasic(int day, int roll, Player *p);
 /* Dinh nghia trong events_bin.c */
 int writeEventsBinary(const char *filename, const EventData *events, int count);
 int convertEventsToBinary(const char *filename);
-int loadEventsBinary(const char *filename, EventData *events, int maxCount);
-int ensureEventsBinary(const char *filename, EventData *events, int maxCount);
+EventData *loadEventsBinary (const char *filename, int *count);
+EventData ensureEvents Binary (const char *filename, int count);
 int runEventBinary(const EventData *ev, int day, Player *p);
 int dailyEventBinary(int day, int roll, Player *p, const EventData *events, int eventCount);
 
