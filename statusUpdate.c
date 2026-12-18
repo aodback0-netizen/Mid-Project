@@ -1,3 +1,6 @@
+#include <stdio.h>
+#include "functCall.h"
+
 //In ra trạng thái hiện tại (chỉ đọc nên nhận const Player *)
 void showStatus(int day, int weekday, const Player *p){
     if (weekday != 8){
