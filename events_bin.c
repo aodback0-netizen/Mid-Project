@@ -300,48 +300,56 @@ int convertEventsToBinary(const char *filename)
 
 /* Doc danh sach su kien tu file nhi phan vao mang events.
    Tra ve so su kien doc duoc (>= 0), hoac -1 neu loi / sai dinh dang. */
-int loadEventsBinary(const char *filename, EventData *events, int maxCount)
+EventData *loadEventsBinary(const char *filename, int *count)
 {
     FILE *fp;
     EventFileHeader hdr;
-    int toRead;
+    EventData *ev;
 
-    if (filename == NULL || events == NULL || maxCount <= 0) {
-        return -1;
+    if (filename == NULL || count == NULL) {
+        return NULL;
     }
+    *count = 0;
+
     fp = fopen(filename, "rb");
     if (fp == NULL) {
-        return -1;
+        return NULL;
     }
     if (fread(&hdr, sizeof(EventFileHeader), 1, fp) != 1) {
         fclose(fp);
-        return -1;
+        return NULL;
     }
     if (hdr.magic != EVENTS_BIN_MAGIC || hdr.version != EVENTS_BIN_VERSION ||
-        hdr.count <= 0 || hdr.count > maxCount) {
+        hdr.count <= 0 || (size_t)hdr.count > (size_t)-1 / sizeof(EventData)) {
         fclose(fp);
-        return -1;
+        return NULL;
     }
-    toRead = hdr.count;
-    if (fread(events, sizeof(EventData), (size_t)toRead, fp) != (size_t)toRead) {
+    ev = (EventData *)malloc(sizeof(EventData) * (size_t)hdr.count);
+    if (ev == NULL) {
         fclose(fp);
-        return -1;
+        return NULL;
+    }
+    if (fread(ev, sizeof(EventData), (size_t)hdr.count, fp) != (size_t)hdr.count) {
+        free(ev);
+        fclose(fp);
+        return NULL;
     }
     fclose(fp);
-    return toRead;
+    *count = hdr.count;
+    return ev;
 }
 
 /* Dam bao file nhi phan ton tai va hop le; neu chua co thi tu tao tu DEFAULT_EVENTS. */
-int ensureEventsBinary(const char *filename, EventData *events, int maxCount)
+EventData *ensureEventsBinary(const char *filename, int *count)
 {
-    int loaded = loadEventsBinary(filename, events, maxCount);
-    if (loaded > 0) {
-        return loaded;
+    EventData *ev = loadEventsBinary(filename, count);
+    if (ev != NULL) {
+        return ev;
     }
     if (!convertEventsToBinary(filename)) {
-        return -1;
+        return NULL;
     }
-    return loadEventsBinary(filename, events, maxCount);
+    return loadEventsBinary(filename, count);
 }
 
 /* Logic ham moi: chay truc tiep mot su kien da doc tu file nhi phan. */
