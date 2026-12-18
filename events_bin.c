@@ -298,8 +298,8 @@ int convertEventsToBinary(const char *filename)
     return writeEventsBinary(filename, DEFAULT_EVENTS, total);
 }
 
-/* Doc danh sach su kien tu file nhi phan vao mang events.
-   Tra ve so su kien doc duoc (>= 0), hoac -1 neu loi / sai dinh dang. */
+/* Doc danh sach su kien tu file nhi phan vao vung nho cap phat dong.
+   Tra ve con tro EventData* (can free() sau khi dung) va gan *count, hoac NULL neu loi. */
 EventData *loadEventsBinary(const char *filename, int *count)
 {
     FILE *fp;
