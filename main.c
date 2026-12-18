@@ -115,19 +115,28 @@ static int exitWithSave(SaveData *s, const Player *p, unsigned int seed,
     return 0;
 }
 
+//Chờ người chơi nhấn Enter (đọc bỏ cả dòng để không dính sang lần nhập sau)
+static void waitEnter(void)
+{
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {
+    }
+}
+
 int main(void){
     Player player;   //toàn bộ chỉ số của người chơi
     SaveData save;
     unsigned int seed;
-    int roll = 0;
-    int day = 1;
-    int weekStart = 0;
+    int roll;
+    int day;
+    int weekStart;
     int weekday;
-    int choice = -1;
-    int relationship = 1;
-    int resumeSlot = 0;
+    int choice;
+    int relationship;
+    int resumeSlot;
     int hasSave;
-    int reason = PLAYING, slot, startSlot;
+    int won;
+    int reason, slot, startSlot;
 
     gEvents = ensureEventsBinary(EVENTS_BIN_FILE, &gEventCount);
     if (gEvents == NULL || gEventCount <= 0) {
@@ -135,155 +144,178 @@ int main(void){
         return 1;
     }
 
-    printf("HOLA SURVIVAL v2.0 - 30 ngay song sot o Hoa Lac\n");
-    hasSave = loadGame(SAVE_GAME_FILE, &save);
-    printf("1. New Game (Choi moi)\n");
-    printf("2. Load Game (Choi tiep)\n");
-    if (hasSave) {
-        printSaveSummary(&save);
-    } else {
-        printf("  [Chua co file save]\n");
-    }
-    printf("Chon 1..2: ");
-    choice = readNumber(1, 2);
-    if (choice == 2 && !hasSave) {
-        printf("Khong co file save hop le. Bat dau New Game!\n");
-        choice = 1;
-    }
-
-    if (choice == 2) {
-        player = save.player;
-        seed = save.seed;
-        day = save.day;
-        weekStart = save.weekStart;
-        relationship = save.relationship;
-        resumeSlot = save.slot;
-        roll = save.roll;
-        srand(seed + (unsigned int)day * 131u + (unsigned int)resumeSlot);
-        printf("Da tai file save: Ngay %d/30 (Seed: %u)\n", day, seed);
-        if (relationship == 1) {
-            printf("Boi canh: Doc than/crush - Crush va ban be se gui tin nhan.\n");
-        } else {
-            printf("Boi canh: Co nguoi yeu - Nguoi thuong va ban be se gui tin nhan.\n");
-        }
-    } else {
-        deleteSaveGame(SAVE_GAME_FILE);
-        initPlayer(&player);
-        printf("Me chuyen 3 trieu dong roi nhe. Hoc hanh tu te!\n");
-        printf("Seed 0 = tu dong; 1..999999999 = lap lai demo: ");
-        seed = (unsigned int)readNumber(0, 999999999);
-        if (seed == 0)
-        {
-            //giữ seed trong 1..999999999 để nhập lại được khi cần chơi lại ván này
-            seed = (unsigned int)(time(NULL) % 999999999) + 1;
-        }
-        srand(seed);
-        printf("Seed: %u\n", seed);
-        printf("Boi canh: 1.Doc than/crush  2.Co nguoi yeu: ");
-        relationship = readNumber(1, 2);
-        if (relationship == 1)
-        {
-            printf("Crush va ban be se gui tin nhan.\n");
-        }
-        else {
-            printf("Nguoi thuong va ban be se gui tin nhan.\n");
-        }
-        updateAndSave(&save, &player, seed, day, weekStart, relationship, 0, 0);
-    }
-
-    while (day <= 30 && reason == PLAYING) {
+    while (1) { //menu chính: chỉ thoát khi chọn 0, lưu và thoát, hoặc thắng
+        //Mỗi lần quay lại menu là một ván mới: đặt lại các biến của ván
+        day = 1;
+        weekStart = 0;
+        roll = 0;
         choice = -1;
-        if (day % 7 == 0) {
-            weekday = 8;
-        }
-        else {
-            weekday = (day % 7) + 1;
-        }
+        relationship = 1;
+        resumeSlot = 0;
+        reason = PLAYING;
 
-        if (resumeSlot == 0) {
-            player.worked = 0;
-            roll = rand() % 3 + 1;
-            updateAndSave(&save, &player, seed, day, weekStart, relationship, 0, roll);
-            showStatus(day, weekday, &player); //hiển thị trạng thái
-
-            //Hóa đơn và ăn uống
-            if (!bill(day, &player)) {
-                reason = BROKE;
-                break;
-            }
-            if (!meal(&player)) {
-                reason = BROKE;
-                break;
-            }
-            reason = checkBottom(&player);
-            if (reason != PLAYING) break;
-            //Chủ nhật
-            if (day % 7 == 0) {
-                weekend(day, player.attended - weekStart, &player);
-                weekStart = player.attended;
-            }
-            startSlot = 1;
+        printf("HOLA SURVIVAL v2.0 - 30 ngay song sot o Hoa Lac\n");
+        hasSave = loadGame(SAVE_GAME_FILE, &save);
+        printf("1. New Game (Choi moi)\n");
+        printf("2. Load Game (Choi tiep)\n");
+        if (hasSave) {
+            printSaveSummary(&save);
         } else {
-            showStatus(day, weekday, &player);
-            printf("[Tiep tuc Ngay %d - Khung %d/2]\n", day, resumeSlot);
-            startSlot = resumeSlot;
-            resumeSlot = 0;
-            if (roll < 1 || roll > 3) {
-                roll = rand() % 3 + 1;
-            }
+            printf("  [Chua co file save]\n");
+        }
+        printf("0. Thoat game\n");
+        printf("Chon 0..2: ");
+        choice = readNumber(0, 2);
+        if (choice == 0) {
+            freeEvents();
+            printf("Hen gap lai!\n");
+            return 0;
+        }
+        if (choice == 2 && !hasSave) {
+            printf("Khong co file save hop le. Bat dau New Game!\n");
+            choice = 1;
         }
 
-        //Hai khung hoạt động trong ngày
-        for (slot = startSlot; slot <= 2; slot++) {
-            updateAndSave(&save, &player, seed, day, weekStart, relationship, slot, roll);
-            printf("\nKhung %d/2\n", slot);
-            if (slot == 1 && isSchoolDay(day)) {
-                printf("1.Di hoc  2.Nghi hoc, chon hoat dong  0.Luu va thoat: ");
-                choice = readNumber(0, 2);
-                if (choice == 0) {
-                    return exitWithSave(&save, &player, seed, day, weekStart, relationship, slot, roll);
-                } else if (choice == 1) {
-                    attend(&player);
-                } else if (!action(day, &player)) {
-                    return exitWithSave(&save, &player, seed, day, weekStart, relationship, slot, roll);
-                }
+        if (choice == 2) {
+            player = save.player;
+            seed = save.seed;
+            day = save.day;
+            weekStart = save.weekStart;
+            relationship = save.relationship;
+            resumeSlot = save.slot;
+            roll = save.roll;
+            srand(seed + (unsigned int)day * 131u + (unsigned int)resumeSlot);
+            printf("Da tai file save: Ngay %d/30 (Seed: %u)\n", day, seed);
+            if (relationship == 1) {
+                printf("Boi canh: Doc than/crush - Crush va ban be se gui tin nhan.\n");
             } else {
-                if (!action(day, &player)) {
-                    return exitWithSave(&save, &player, seed, day, weekStart, relationship, slot, roll);
+                printf("Boi canh: Co nguoi yeu - Nguoi thuong va ban be se gui tin nhan.\n");
+            }
+        } else {
+            deleteSaveGame(SAVE_GAME_FILE);
+            initPlayer(&player);
+            printf("Me chuyen 3 trieu dong roi nhe. Hoc hanh tu te!\n");
+            printf("Seed 0 = tu dong; 1..999999999 = lap lai demo: ");
+            seed = (unsigned int)readNumber(0, 999999999);
+            if (seed == 0)
+            {
+                //giữ seed trong 1..999999999 để nhập lại được khi cần chơi lại ván này
+                seed = (unsigned int)(time(NULL) % 999999999) + 1;
+            }
+            srand(seed);
+            printf("Seed: %u\n", seed);
+            printf("Boi canh: 1.Doc than/crush  2.Co nguoi yeu: ");
+            relationship = readNumber(1, 2);
+            if (relationship == 1)
+            {
+                printf("Crush va ban be se gui tin nhan.\n");
+            }
+            else {
+                printf("Nguoi thuong va ban be se gui tin nhan.\n");
+            }
+            updateAndSave(&save, &player, seed, day, weekStart, relationship, 0, 0);
+        }
+
+        while (day <= 30 && reason == PLAYING) {
+            choice = -1;
+            if (day % 7 == 0) {
+                weekday = 8;
+            }
+            else {
+                weekday = (day % 7) + 1;
+            }
+
+            if (resumeSlot == 0) {
+                player.worked = 0;
+                roll = rand() % 3 + 1;
+                updateAndSave(&save, &player, seed, day, weekStart, relationship, 0, roll);
+                showStatus(day, weekday, &player); //hiển thị trạng thái
+
+                //Hóa đơn và ăn uống
+                if (!bill(day, &player)) {
+                    reason = BROKE;
+                    break;
+                }
+                if (!meal(&player)) {
+                    reason = BROKE;
+                    break;
+                }
+                reason = checkBottom(&player);
+                if (reason != PLAYING) break;
+                //Chủ nhật
+                if (day % 7 == 0) {
+                    weekend(day, player.attended - weekStart, &player);
+                    weekStart = player.attended;
+                }
+                startSlot = 1;
+            } else {
+                showStatus(day, weekday, &player);
+                printf("[Tiep tuc Ngay %d - Khung %d/2]\n", day, resumeSlot);
+                startSlot = resumeSlot;
+                resumeSlot = 0;
+                if (roll < 1 || roll > 3) {
+                    roll = rand() % 3 + 1;
                 }
             }
-            reason = checkBottom(&player);
-            if (reason != PLAYING) break;
-        } //hết vòng 2 khung: sự kiện, cuối ngày chỉ chạy 1 lần/ngày
 
-        //Sự kiện trong ngày
-        if (reason == PLAYING) {
-            dailyEvent(day, roll, &player); //tiền thưởng đã đi qua earn() trong resolveOptions
-            reason = checkBottom(&player);
-        }
-        //Mốc học tập và cập nhật cuối ngày
-        if (reason == PLAYING) {
-            milestones(day, &player);
-            endDay(&player);
-            reason = checkBottom(&player);
-        }
-        if (reason == PLAYING) {
-            printf("Het ngay %d: M=%d H=%d E=%d K=%d S=%d P=%d\n",
-                day, player.money, player.health, player.energy,
-                player.knowledge, player.social, player.progress);
-            day++;
-            if (day <= 30) {
-                updateAndSave(&save, &player, seed, day, weekStart, relationship, 0, 0);
+            //Hai khung hoạt động trong ngày
+            for (slot = startSlot; slot <= 2; slot++) {
+                updateAndSave(&save, &player, seed, day, weekStart, relationship, slot, roll);
+                printf("\nKhung %d/2\n", slot);
+                if (slot == 1 && isSchoolDay(day)) {
+                    printf("1.Di hoc  2.Nghi hoc, chon hoat dong  0.Luu va thoat: ");
+                    choice = readNumber(0, 2);
+                    if (choice == 0) {
+                        return exitWithSave(&save, &player, seed, day, weekStart, relationship, slot, roll);
+                    } else if (choice == 1) {
+                        attend(&player);
+                    } else if (!action(day, &player)) {
+                        return exitWithSave(&save, &player, seed, day, weekStart, relationship, slot, roll);
+                    }
+                } else {
+                    if (!action(day, &player)) {
+                        return exitWithSave(&save, &player, seed, day, weekStart, relationship, slot, roll);
+                    }
+                }
+                reason = checkBottom(&player);
+                if (reason != PLAYING) break;
+            } //hết vòng 2 khung: sự kiện, cuối ngày chỉ chạy 1 lần/ngày
+
+            //Sự kiện trong ngày
+            if (reason == PLAYING) {
+                dailyEvent(day, roll, &player); //tiền thưởng đã đi qua earn() trong resolveOptions
+                reason = checkBottom(&player);
             }
-        }
-    } //hết vòng 30 ngày
+            //Mốc học tập và cập nhật cuối ngày
+            if (reason == PLAYING) {
+                milestones(day, &player);
+                endDay(&player);
+                reason = checkBottom(&player);
+            }
+            if (reason == PLAYING) {
+                printf("Het ngay %d: M=%d H=%d E=%d K=%d S=%d P=%d\n",
+                    day, player.money, player.health, player.energy,
+                    player.knowledge, player.social, player.progress);
+                day++;
+                if (day <= 30) {
+                    updateAndSave(&save, &player, seed, day, weekStart, relationship, 0, 0);
+                }
+            }
+        } //hết vòng 30 ngày
 
-    //Báo cáo cuối game: nằm NGOÀI vòng while nên luôn chạy đúng 1 lần
-    deleteSaveGame(SAVE_GAME_FILE);
-    if (day == 31) day = 30;
-    ending(day, reason, &player);
-    freeEvents();
-    printf("\nNhan Enter de thoat...");
-    getchar();
-    return 0;
+        //Báo cáo cuối game: nằm NGOÀI vòng while nên luôn chạy đúng 1 lần mỗi ván
+        deleteSaveGame(SAVE_GAME_FILE); //ván đã kết thúc (thắng hay thua) thì xóa file save
+        if (day == 31) day = 30;
+        won = ending(day, reason, &player);
+        {
+            //Thua: quay về menu chính để chơi lại
+            printf("\nNhan Enter de quay ve menu chinh...");
+            waitEnter();
+            continue;
+        }
+        freeEvents();
+        printf("\nNhan Enter de thoat...");
+        getchar();
+        return 0;
+    } //hết vòng menu
 }

@@ -27,7 +27,7 @@ int clamp(int value);
 int isSchoolDay(int day);
 void initPlayer(Player *p);
 void showStatus(int day, int weekday, const Player *p);
-void ending(int day, int reason, const Player *p);
+int ending(int day, int reason, const Player *p); /* 1 = thang, 0 = thua */
 int checkBottom(const Player *p);
 int action(int day, Player *p);
 int pay(Player *p, int price);

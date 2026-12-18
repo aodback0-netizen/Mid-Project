@@ -108,8 +108,9 @@ int socialAction(int choice, Player *p)
    THANG: song du 30 ngay, di hoc >= 18/22, nop Assignment dung han, PE >= 5.
    Moi cach thua co ket cuc rieng; thang chia 4 muc theo chi so cuoi game:
    kiet que (chi so thap nhat <= 30) / ngheo (tien <= 300) /
-   hoan hao (H,E,K,S >= 70 va PE >= 8) / binh thuong. */
-void ending(int day, int reason, const Player *p)
+   hoan hao (H,E,K,S >= 70 va PE >= 8) / binh thuong.
+   Tra ve 1 neu THANG, 0 neu THUA (main dung de quyet dinh ve menu hay thoat). */
+int ending(int day, int reason, const Player *p)
 {
     int win = (reason == PLAYING && p->attended >= 18 && p->submitted && p->pe >= 5);
     int lowest = p->health;
@@ -159,7 +160,7 @@ void ending(int day, int reason, const Player *p)
             printf("THANG: COC SONG SOT!\n");
             printf("Khong hoan hao, nhung ban da song sot va qua mon o Hoa Lac.\n");
         }
-        return;
+        return 1;
     }
 
     switch (reason) {
@@ -200,4 +201,5 @@ void ending(int day, int reason, const Player *p)
         if (p->pe < 5)        printf("  - PE %d (can >= 5)\n", p->pe);
         break;
     }
+    return 0;
 }
