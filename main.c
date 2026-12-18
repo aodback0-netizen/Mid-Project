@@ -39,6 +39,7 @@ int readNumber(int min, int max){ //Kiểm soát input của người dùng
         }
         if (c == EOF && digits == 0) { //hết dữ liệu nhập: thoát, không lặp vô hạn
             printf("\nHet du lieu. Ket thuc chuong trinh.\n");
+            freeEvents();
             exit(0);
         }
         if (digits == 0 || value < min || value > max) {
@@ -110,6 +111,7 @@ static int exitWithSave(SaveData *s, const Player *p, unsigned int seed,
     updateAndSave(s, p, seed, day, weekStart, relationship, slot, roll);
     printf("Da luu tien trinh vao %s (Ngay %d/30, Khung %d/2). Hen gap lai!\n",
         SAVE_GAME_FILE, day, slot);
+    freeEvents();
     return 0;
 }
 
@@ -132,7 +134,6 @@ int main(void){
         printf("[LOI] Khong the khoi tao/doc file su kien nhi phan %s.\n", EVENTS_BIN_FILE);
         return 1;
     }
-    atexit(freeEvents);
 
     printf("HOLA SURVIVAL v2.0 - 30 ngay song sot o Hoa Lac\n");
     hasSave = loadGame(SAVE_GAME_FILE, &save);
@@ -281,6 +282,7 @@ int main(void){
     deleteSaveGame(SAVE_GAME_FILE);
     if (day == 31) day = 30;
     ending(day, reason, &player);
+    freeEvents();
     printf("\nNhan Enter de thoat...");
     getchar();
     return 0;
